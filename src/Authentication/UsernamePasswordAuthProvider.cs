@@ -21,6 +21,7 @@ public class UsernamePasswordAuthProvider : IAuthenticationProvider, IDisposable
 
 #if NET6_0_OR_GREATER
     private PeriodicTimer? _refreshTimer;
+    private Task? _refreshTask;
 #else
     private Timer? _refreshTimer;
 #endif
@@ -227,21 +228,21 @@ public class UsernamePasswordAuthProvider : IAuthenticationProvider, IDisposable
     private void StartTokenRefreshTimer()
     {
         var refreshInterval = CalculateRefreshInterval();
-        _logger.LogInformation("Starting token refresh timer with interval: {Interval}s (TTL: {Ttl}s)", 
+        _logger.LogInformation("Starting token refresh timer with interval: {Interval}s (TTL: {Ttl}s)",
             refreshInterval.TotalSeconds, _tokenInfo.TokenTtl);
 
 #if NET6_0_OR_GREATER
         _refreshCts = new CancellationTokenSource();
         _refreshTimer = new PeriodicTimer(refreshInterval);
 
-        _ = Task.Run(async () =>
+        _refreshTask = Task.Run(async () =>
         {
             while (await _refreshTimer.WaitForNextTickAsync(_refreshCts.Token).ConfigureAwait(false))
             {
                 try
                 {
                     await EnsureAuthenticatedAsync(_refreshCts.Token).ConfigureAwait(false);
-                    
+
                     // Note: PeriodicTimer interval cannot be changed after creation,
                     // but EnsureAuthenticatedAsync will handle token refresh when needed
                 }
@@ -279,8 +280,22 @@ public class UsernamePasswordAuthProvider : IAuthenticationProvider, IDisposable
     public void Dispose()
     {
 #if NET6_0_OR_GREATER
-        _refreshTimer?.Dispose();
         _refreshCts?.Cancel();
+        _refreshTimer?.Dispose();
+
+        // Wait for refresh task to complete
+        if (_refreshTask != null)
+        {
+            try
+            {
+                _refreshTask.GetAwaiter().GetResult();
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected when cancelling
+            }
+        }
+
         _refreshCts?.Dispose();
 #else
         _refreshTimer?.Dispose();
