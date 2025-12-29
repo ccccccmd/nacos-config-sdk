@@ -71,9 +71,12 @@ public class ConfigListeningManager : IConfigListeningManager
                 // Remove entry if no more listeners
                 if (!entry.HasListeners())
                 {
-                    _configCache.TryRemove(key, out _);
-                    _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
-                        key.DataId, key.Group);
+                    if (_configCache.TryRemove(key, out var removedEntry))
+                    {
+                        removedEntry.Dispose();
+                        _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
+                            key.DataId, key.Group);
+                    }
                 }
             }
         }
@@ -93,9 +96,12 @@ public class ConfigListeningManager : IConfigListeningManager
                 // Remove entry if no more listeners
                 if (!entry.HasListeners())
                 {
-                    _configCache.TryRemove(key, out _);
-                    _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
-                        key.DataId, key.Group);
+                    if (_configCache.TryRemove(key, out var removedEntry))
+                    {
+                        removedEntry.Dispose();
+                        _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
+                            key.DataId, key.Group);
+                    }
                 }
             }
         }
@@ -150,7 +156,7 @@ public class ConfigListeningManager : IConfigListeningManager
     public void Dispose()
     {
         StopAsync().GetAwaiter().GetResult();
-        
+
         // Safely complete the channel - may already be completed
         try
         {
@@ -160,6 +166,13 @@ public class ConfigListeningManager : IConfigListeningManager
         {
             // Channel already closed, ignore
         }
+
+        // Dispose all cache entries
+        foreach (var entry in _configCache.Values)
+        {
+            entry.Dispose();
+        }
+        _configCache.Clear();
     }
 
     /// <summary>
