@@ -90,14 +90,39 @@ public class NacosConfigOptions
             throw new ArgumentException("ServerAddresses cannot be empty");
         }
 
-        if (DefaultTimeoutMs <= 0)
+        foreach (var address in ServerAddresses)
         {
-            throw new ArgumentException("DefaultTimeoutMs must be greater than 0");
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                throw new ArgumentException("ServerAddresses cannot contain null or empty values");
+            }
+
+            if (!Uri.TryCreate(address.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                               address.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                               ? address : "http://" + address, UriKind.Absolute, out _))
+            {
+                throw new ArgumentException($"Invalid server address: {address}");
+            }
         }
 
-        if (MaxRetry < 0)
+        if (DefaultTimeoutMs <= 0 || DefaultTimeoutMs > 300000)
         {
-            throw new ArgumentException("MaxRetry cannot be negative");
+            throw new ArgumentException("DefaultTimeoutMs must be between 1 and 300000 (5 minutes)");
+        }
+
+        if (LongPollingTimeoutMs <= 0 || LongPollingTimeoutMs > 300000)
+        {
+            throw new ArgumentException("LongPollingTimeoutMs must be between 1 and 300000 (5 minutes)");
+        }
+
+        if (MaxRetry < 0 || MaxRetry > 10)
+        {
+            throw new ArgumentException("MaxRetry must be between 0 and 10");
+        }
+
+        if (ConfigBatchSize <= 0 || ConfigBatchSize > 10000)
+        {
+            throw new ArgumentException("ConfigBatchSize must be between 1 and 10000");
         }
     }
 }
