@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Nacos.Config.Configuration;
+using Nacos.Config.Core;
+using Nacos.Config.Extensions;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -17,11 +20,18 @@ public class ConfigurationIntegrationTests
     [Fact]
     public void NacosConfigurationSource_Build_ReturnsProvider()
     {
+        var services = new ServiceCollection();
+        services.AddNacosConfigService(options =>
+        {
+            options.ServerAddresses = new List<string> { "http://localhost:8848" };
+        });
+        var serviceProvider = services.BuildServiceProvider();
+
         var source = new NacosConfigurationSource
         {
             DataId = "test.json",
             Group = "TEST_GROUP",
-            ServerAddresses = new List<string> { "http://localhost:8848" }
+            ServiceProvider = serviceProvider
         };
 
         var builder = new ConfigurationBuilder();
@@ -32,44 +42,68 @@ public class ConfigurationIntegrationTests
     }
 
     [Fact]
-    public void AddNacos_WithDataIdAndGroup_AddsSource()
+    public void AddNacosConfiguration_WithDataIdAndGroup_AddsSource()
     {
-        var builder = new ConfigurationBuilder();
+        var services = new ServiceCollection();
+        services.AddNacosConfigService(options =>
+        {
+            options.ServerAddresses = new List<string> { "http://localhost:8848" };
+        });
+        var serviceProvider = services.BuildServiceProvider();
 
-        builder.AddNacos("test.json", "TEST_GROUP", reloadOnChange: false);
+        var builder = new ConfigurationBuilder();
+        builder.AddNacosConfiguration(serviceProvider, "test.json", "TEST_GROUP", reloadOnChange: false);
 
         var config = builder.Build();
         Assert.NotNull(config);
     }
 
     [Fact]
-    public void AddNacos_WithNullDataId_ThrowsArgumentException()
+    public void AddNacosConfiguration_WithNullServiceProvider_ThrowsArgumentNullException()
     {
         var builder = new ConfigurationBuilder();
 
-        Assert.Throws<ArgumentException>(() =>
-            builder.AddNacos((string)null!, "TEST_GROUP"));
+        Assert.Throws<ArgumentNullException>(() =>
+            builder.AddNacosConfiguration(null!, "test.json", "TEST_GROUP"));
     }
 
     [Fact]
-    public void AddNacos_WithEmptyDataId_ThrowsArgumentException()
+    public void AddNacosConfiguration_WithNullDataId_ThrowsArgumentException()
     {
+        var services = new ServiceCollection();
+        var serviceProvider = services.BuildServiceProvider();
         var builder = new ConfigurationBuilder();
 
         Assert.Throws<ArgumentException>(() =>
-            builder.AddNacos("", "TEST_GROUP"));
+            builder.AddNacosConfiguration(serviceProvider, null!, "TEST_GROUP"));
     }
 
     [Fact]
-    public void AddNacos_WithConfigureAction_ConfiguresSource()
+    public void AddNacosConfiguration_WithEmptyDataId_ThrowsArgumentException()
     {
+        var services = new ServiceCollection();
+        var serviceProvider = services.BuildServiceProvider();
         var builder = new ConfigurationBuilder();
 
-        builder.AddNacos(source =>
+        Assert.Throws<ArgumentException>(() =>
+            builder.AddNacosConfiguration(serviceProvider, "", "TEST_GROUP"));
+    }
+
+    [Fact]
+    public void AddNacosConfiguration_WithConfigureAction_ConfiguresSource()
+    {
+        var services = new ServiceCollection();
+        services.AddNacosConfigService(options =>
+        {
+            options.ServerAddresses = new List<string> { "http://localhost:8848" };
+        });
+        var serviceProvider = services.BuildServiceProvider();
+
+        var builder = new ConfigurationBuilder();
+        builder.AddNacosConfiguration(serviceProvider, source =>
         {
             source.DataId = "test.json";
             source.Group = "TEST_GROUP";
-            source.ServerAddresses = new List<string> { "http://localhost:8848" };
         });
 
         var config = builder.Build();
@@ -77,18 +111,121 @@ public class ConfigurationIntegrationTests
     }
 
     [Fact]
-    public void AddNacos_WithConfigureAction_MissingDataId_ThrowsInvalidOperationException()
+    public void AddNacosConfiguration_WithConfigureAction_MissingDataId_ThrowsInvalidOperationException()
     {
+        var services = new ServiceCollection();
+        var serviceProvider = services.BuildServiceProvider();
         var builder = new ConfigurationBuilder();
 
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            builder.AddNacos(source =>
+            builder.AddNacosConfiguration(serviceProvider, source =>
             {
                 source.Group = "TEST_GROUP";
                 // DataId not set
             }));
 
         Assert.Contains("DataId must be specified", exception.Message);
+    }
+
+    [Fact]
+    public async Task Configuration_ReadFromNacos_ReturnsCorrectValues()
+    {
+        // Load test configuration
+        var testConfig = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.Test.json", false)
+            .Build();
+
+        // Setup services with Nacos
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddNacosConfigService(options => testConfig.GetSection("Nacos").Bind(options));
+        var serviceProvider = services.BuildServiceProvider();
+
+        // Publish test configuration to Nacos
+        var configService = serviceProvider.GetRequiredService<INacosConfigService>();
+        var testJson = """
+        {
+            "Encryption": {
+                "SM4": {
+                    "Key": "test-key-123",
+                    "Iv": "test-iv-456"
+                }
+            },
+            "Database": {
+                "Host": "localhost",
+                "Port": 3306
+            }
+        }
+        """;
+        await configService.PublishConfigAsync("test-config-integration.json", "TEST_GROUP", testJson);
+        await Task.Delay(1000); // Wait for config to be available
+
+        // Add Nacos configuration source
+        var builder = new ConfigurationBuilder();
+        builder.AddNacosConfiguration(serviceProvider, "test-config-integration.json", "TEST_GROUP", reloadOnChange: false);
+        var config = builder.Build();
+
+        // Verify configuration values
+        Assert.Equal("test-key-123", config["Encryption:SM4:Key"]);
+        Assert.Equal("test-iv-456", config["Encryption:SM4:Iv"]);
+        Assert.Equal("localhost", config["Database:Host"]);
+        Assert.Equal("3306", config["Database:Port"]);
+
+        // Cleanup
+       await configService.RemoveConfigAsync("test-config-integration.json", "TEST_GROUP");
+    }
+
+    [Fact]
+    public async Task Configuration_HotReload_UpdatesValues()
+    {
+        // Load test configuration
+        var testConfig = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.Test.json", false)
+            .Build();
+
+        // Setup services with Nacos
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddNacosConfigService(options => testConfig.GetSection("Nacos").Bind(options));
+        var serviceProvider = services.BuildServiceProvider();
+
+        // Publish initial configuration
+        var configService = serviceProvider.GetRequiredService<INacosConfigService>();
+        var initialJson = """{"App":{"Name":"InitialValue"}}""";
+        await configService.PublishConfigAsync("test-hotreload.json", "TEST_GROUP", initialJson);
+        await Task.Delay(1000);
+
+        // Add Nacos configuration source with hot reload enabled
+        var builder = new ConfigurationBuilder();
+        builder.AddNacosConfiguration(serviceProvider, "test-hotreload.json", "TEST_GROUP", reloadOnChange: true);
+        var config = builder.Build();
+
+        // Verify initial value
+        Assert.Equal("InitialValue", config["App:Name"]);
+
+        // Setup change detection
+        var changeDetected = new TaskCompletionSource<bool>();
+        var changeToken = config.GetReloadToken();
+        changeToken.RegisterChangeCallback(_ => changeDetected.TrySetResult(true), null);
+
+        // Update configuration in Nacos
+        var updatedJson = """{"App":{"Name":"UpdatedValue"}}""";
+        await configService.PublishConfigAsync("test-hotreload.json", "TEST_GROUP", updatedJson);
+
+        // Wait for change detection (long polling timeout is 30s, add buffer)
+        var changeOccurred = await Task.WhenAny(changeDetected.Task, Task.Delay(35000)) == changeDetected.Task;
+        Assert.True(changeOccurred, "Configuration change was not detected within timeout");
+
+        // Wait for configuration to reload
+        await Task.Delay(500);
+
+        // Verify updated value
+        Assert.Equal("UpdatedValue", config["App:Name"]);
+
+        // Cleanup
+        await configService.RemoveConfigAsync("test-hotreload.json", "TEST_GROUP");
     }
 
     [Theory]

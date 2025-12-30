@@ -172,20 +172,26 @@ public class YourService
 
 ```csharp
 using Nacos.Config.Configuration;
+using Nacos.Config.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 将 Nacos 添加为配置源
-builder.Configuration.AddNacos(source =>
+// 步骤 1：注册 Nacos 配置服务
+builder.Services.AddNacosConfigService(options =>
 {
-    source.DataId = "appsettings.json";
-    source.Group = "DEFAULT_GROUP";
-    source.ServerAddresses = new List<string> { "http://localhost:8848" };
-    source.Namespace = "your-namespace";
-    source.UserName = "nacos";
-    source.Password = "nacos";
-    source.ReloadOnChange = true; // 配置变更时自动重新加载
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
 });
+
+// 步骤 2：添加 Nacos 配置源
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP",
+    reloadOnChange: true);
 
 var app = builder.Build();
 
@@ -259,7 +265,7 @@ JSON 结构会自动扁平化为配置键：
 
 ### 何时使用哪种方式？
 
-**使用 Configuration 集成（`AddNacos`）当：**
+**使用 Configuration 集成（`AddNacosConfiguration`）当：**
 - ✅ 希望 Nacos 配置与现有的 `IConfiguration` 代码无缝集成
 - ✅ 需要强类型配置绑定
 - ✅ 需要通过 `IOptionsMonitor` 实现自动热重载
@@ -274,11 +280,21 @@ JSON 结构会自动扁平化为配置键：
 **可以同时使用两种方式吗？** 可以！它们可以无缝协作：
 
 ```csharp
-// 使用 Configuration 集成读取配置
-builder.Configuration.AddNacos("appsettings.json", "DEFAULT_GROUP");
+// 步骤 1：注册 Nacos 配置服务
+builder.Services.AddNacosConfigService(options =>
+{
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
+});
 
-// 同时注册 INacosConfigService 用于发布配置
-builder.Services.AddNacosConfigService(options => { ... });
+// 步骤 2：使用 Configuration 集成读取配置
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP");
 
 // 现在您可以：
 // - 通过 IConfiguration 读取配置（自动）

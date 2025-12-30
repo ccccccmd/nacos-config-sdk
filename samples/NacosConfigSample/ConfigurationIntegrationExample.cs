@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Nacos.Config.Configuration;
+using Nacos.Config.Extensions;
+using Nacos.Config.Models;
 
 namespace NacosConfigSample;
 
@@ -20,23 +22,22 @@ public static class ConfigurationIntegrationExample
 
         var builder = Host.CreateApplicationBuilder();
 
-        // Add Nacos as a configuration source
-        builder.Configuration.AddNacos(
+        // Step 1: Register Nacos config service
+        builder.Services.AddNacosConfigService(options =>
+        {
+            options.ServerAddresses = new List<string> { "http://localhost:8848" };
+            options.Namespace = "your-namespace";
+            options.UserName = "nacos";
+            options.Password = "nacos";
+        });
+
+        // Step 2: Add Nacos configuration source
+        var serviceProvider = builder.Services.BuildServiceProvider();
+        builder.Configuration.AddNacosConfiguration(
+            serviceProvider,
             dataId: "appsettings.json",
             group: "DEFAULT_GROUP",
             reloadOnChange: true);
-
-        // Configure Nacos connection (must be done before building)
-        builder.Configuration.AddNacos(source =>
-        {
-            source.DataId = "appsettings.json";
-            source.Group = "DEFAULT_GROUP";
-            source.ServerAddresses = new List<string> { "http://localhost:8848" };
-            source.Namespace = "your-namespace";
-            source.UserName = "nacos";
-            source.Password = "nacos";
-            source.ReloadOnChange = true;
-        });
 
         var host = builder.Build();
         var configuration = host.Services.GetRequiredService<IConfiguration>();

@@ -4,8 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nacos.Config.Core;
-using Nacos.Config.Extensions;
-using Nacos.Config.Models;
 
 namespace Nacos.Config.Configuration;
 
@@ -34,8 +32,15 @@ public class NacosConfigurationProvider : ConfigurationProvider, IDisposable
     {
         try
         {
-            // Get or create config service
-            _configService = await GetOrCreateConfigServiceAsync().ConfigureAwait(false);
+            // Get config service from DI container
+            if (_source.ServiceProvider == null)
+            {
+                throw new InvalidOperationException(
+                    "ServiceProvider is not set. Please use AddNacosConfiguration() extension method.");
+            }
+
+            _configService = _source.ServiceProvider.GetRequiredService<INacosConfigService>();
+            _logger = _source.ServiceProvider.GetService<ILogger<NacosConfigurationProvider>>() ?? NullLogger<NacosConfigurationProvider>.Instance;
 
             // Load configuration from Nacos
             var content = await _configService.GetConfigAsync(
@@ -68,40 +73,6 @@ public class NacosConfigurationProvider : ConfigurationProvider, IDisposable
                 _source.DataId, _source.Group);
             Data = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         }
-    }
-
-    private async Task<INacosConfigService> GetOrCreateConfigServiceAsync()
-    {
-        // If service instance is provided, use it
-        if (_source.ConfigService is INacosConfigService existingService)
-        {
-            return existingService;
-        }
-
-        // Create new service instance
-        var services = new ServiceCollection();
-
-        // Add logging
-        services.AddLogging(builder =>
-        {
-            builder.SetMinimumLevel(LogLevel.Information);
-        });
-
-        // Add Nacos config service
-        services.AddNacosConfigService(options =>
-        {
-            options.ServerAddresses = _source.ServerAddresses;
-            options.Namespace = _source.Namespace ?? string.Empty;
-            options.UserName = _source.UserName;
-            options.Password = _source.Password;
-            options.AccessKey = _source.AccessKey;
-            options.SecretKey = _source.SecretKey;
-        });
-
-        var serviceProvider = services.BuildServiceProvider();
-        _logger = serviceProvider.GetRequiredService<ILogger<NacosConfigurationProvider>>();
-
-        return serviceProvider.GetRequiredService<INacosConfigService>();
     }
 
     private void SubscribeToChanges()

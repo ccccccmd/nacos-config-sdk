@@ -172,20 +172,26 @@ public class YourService
 
 ```csharp
 using Nacos.Config.Configuration;
+using Nacos.Config.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Nacos as a configuration source
-builder.Configuration.AddNacos(source =>
+// Step 1: Register Nacos config service
+builder.Services.AddNacosConfigService(options =>
 {
-    source.DataId = "appsettings.json";
-    source.Group = "DEFAULT_GROUP";
-    source.ServerAddresses = new List<string> { "http://localhost:8848" };
-    source.Namespace = "your-namespace";
-    source.UserName = "nacos";
-    source.Password = "nacos";
-    source.ReloadOnChange = true; // Auto-reload on config changes
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
 });
+
+// Step 2: Add Nacos configuration source
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP",
+    reloadOnChange: true);
 
 var app = builder.Build();
 
@@ -259,7 +265,7 @@ The JSON structure is automatically flattened to configuration keys:
 
 ### When to Use Which Approach?
 
-**Use Configuration Integration (`AddNacos`) when:**
+**Use Configuration Integration (`AddNacosConfiguration`) when:**
 - ✅ You want Nacos config to work with existing `IConfiguration` code
 - ✅ You need strongly-typed configuration binding
 - ✅ You want automatic hot reload with `IOptionsMonitor`
@@ -274,11 +280,21 @@ The JSON structure is automatically flattened to configuration keys:
 **Can I use both?** Yes! They work together seamlessly:
 
 ```csharp
-// Use Configuration Integration for reading
-builder.Configuration.AddNacos("appsettings.json", "DEFAULT_GROUP");
+// Step 1: Register Nacos config service
+builder.Services.AddNacosConfigService(options =>
+{
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
+});
 
-// Also register INacosConfigService for publishing
-builder.Services.AddNacosConfigService(options => { ... });
+// Step 2: Use Configuration Integration for reading
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP");
 
 // Now you can:
 // - Read config via IConfiguration (automatic)
