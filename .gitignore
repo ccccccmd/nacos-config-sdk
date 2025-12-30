@@ -42,3 +42,4 @@ project.fragment.lock.json
 artifacts/
 /.idea
 /benchmarks/NacosBenchmarks/BenchmarkDotNet.Artifacts
+/.claude
