@@ -178,8 +178,8 @@ public class NacosConfigService : INacosConfigService, IDisposable
 
         var key = new ConfigKey(dataId, group, _options.Namespace);
 
-        // Ensure listening manager is started
-        EnsureListeningManagerStartedAsync().GetAwaiter().GetResult();
+        // Ensure listening manager is started - use Task.Run to avoid deadlock
+        Task.Run(() => EnsureListeningManagerStartedAsync().ConfigureAwait(false)).ConfigureAwait(false).GetAwaiter().GetResult();
 
         // Add listener
         _listeningManager.AddListener(key, callback);
@@ -210,7 +210,7 @@ public class NacosConfigService : INacosConfigService, IDisposable
         var key = new ConfigKey(dataId, group, _options.Namespace);
 
         // Ensure listening manager is started
-        EnsureListeningManagerStartedAsync().GetAwaiter().GetResult();
+        Task.Run(() => EnsureListeningManagerStartedAsync().ConfigureAwait(false)).ConfigureAwait(false).GetAwaiter().GetResult();
 
         // Add async listener
         _listeningManager.AddAsyncListener(key, asyncCallback);

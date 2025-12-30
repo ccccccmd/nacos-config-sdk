@@ -84,8 +84,8 @@ public static class ServiceCollectionExtensions
                 var logger = sp.GetRequiredService<ILogger<UsernamePasswordAuthProvider>>();
                 var provider = new UsernamePasswordAuthProvider(httpClientFactory, serverSelector, options, logger);
 
-                // Initialize authentication
-                provider.InitializeAsync().GetAwaiter().GetResult();
+                // Initialize authentication - use Task.Run to avoid deadlock in sync context
+                Task.Run(() => provider.InitializeAsync().ConfigureAwait(false)).ConfigureAwait(false).GetAwaiter().GetResult();
 
                 return provider;
             }
@@ -96,7 +96,7 @@ public static class ServiceCollectionExtensions
                 var logger = sp.GetRequiredService<ILogger<AkSkAuthProvider>>();
                 var provider = new AkSkAuthProvider(options, logger);
 
-                provider.InitializeAsync().GetAwaiter().GetResult();
+                Task.Run(() => provider.InitializeAsync().ConfigureAwait(false)).ConfigureAwait(false).GetAwaiter().GetResult();
 
                 return provider;
             }

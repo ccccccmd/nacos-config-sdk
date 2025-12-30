@@ -211,9 +211,10 @@ public class RoundRobinServerSelector : IServerSelector
     {
         private const int FailureThreshold = 3;
         private int _failureCount;
+        private long _lastFailureTimeTicks;
 
         public int FailureCount => _failureCount;
-        public DateTimeOffset LastFailureTime { get; private set; }
+        public DateTimeOffset LastFailureTime => new DateTimeOffset(Interlocked.Read(ref _lastFailureTimeTicks), TimeSpan.Zero);
 
         public bool IsHealthy()
         {
@@ -223,7 +224,7 @@ public class RoundRobinServerSelector : IServerSelector
         public void MarkFailed()
         {
             Interlocked.Increment(ref _failureCount);
-            LastFailureTime = DateTimeOffset.UtcNow;
+            Interlocked.Exchange(ref _lastFailureTimeTicks, DateTimeOffset.UtcNow.Ticks);
         }
 
         public void MarkHealthy()

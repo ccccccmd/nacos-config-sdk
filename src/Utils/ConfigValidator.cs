@@ -5,6 +5,9 @@ namespace Nacos.Config.Utils;
 /// </summary>
 public static class ConfigValidator
 {
+    private const int MaxKeyLength = 255;
+    private static readonly char[] InvalidChars = { '/', '\\', ':', '*', '?', '"', '<', '>', '|', '\0', '\r', '\n' };
+
     /// <summary>
     ///     Validate dataId and group
     /// </summary>
@@ -23,6 +26,16 @@ public static class ConfigValidator
         {
             throw new ArgumentException("DataId cannot be null or whitespace", nameof(dataId));
         }
+
+        if (dataId.Length > MaxKeyLength)
+        {
+            throw new ArgumentException($"DataId length cannot exceed {MaxKeyLength} characters", nameof(dataId));
+        }
+
+        if (dataId.Contains("..") || dataId.IndexOfAny(InvalidChars) >= 0)
+        {
+            throw new ArgumentException("DataId contains invalid characters", nameof(dataId));
+        }
     }
 
     /// <summary>
@@ -33,6 +46,16 @@ public static class ConfigValidator
         if (string.IsNullOrWhiteSpace(group))
         {
             throw new ArgumentException("Group cannot be null or whitespace", nameof(group));
+        }
+
+        if (group.Length > MaxKeyLength)
+        {
+            throw new ArgumentException($"Group length cannot exceed {MaxKeyLength} characters", nameof(group));
+        }
+
+        if (group.Contains("..") || group.IndexOfAny(InvalidChars) >= 0)
+        {
+            throw new ArgumentException("Group contains invalid characters", nameof(group));
         }
     }
 

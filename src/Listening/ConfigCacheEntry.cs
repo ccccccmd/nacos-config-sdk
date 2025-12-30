@@ -5,17 +5,18 @@ namespace Nacos.Config.Listening;
 /// <summary>
 ///     Configuration cache entry with listeners
 /// </summary>
-internal class ConfigCacheEntry
+internal class ConfigCacheEntry : IDisposable
 {
     // Unified async listener list - sync callbacks are wrapped as async
     private readonly List<Func<ConfigChangedEvent, Task>> _asyncListeners = new();
-    
+
     // Map to track sync callbacks and their async wrappers for proper removal
     // This prevents memory leaks when disposing subscriptions
     private readonly Dictionary<Action<ConfigChangedEvent>, Func<ConfigChangedEvent, Task>> _syncToAsyncMap = new();
-    
+
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly long _listenerTimeoutMs;
+    private bool _disposed;
 
     public ConfigCacheEntry(ConfigKey key, string content, string md5, long listenerTimeoutMs)
     {
@@ -215,5 +216,12 @@ internal class ConfigCacheEntry
     public int GetListenerCount()
     {
         return _asyncListeners.Count;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _lock.Dispose();
     }
 }

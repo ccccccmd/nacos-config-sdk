@@ -42,7 +42,7 @@ public class ConfigListeningManager : IConfigListeningManager
     public void AddListener(ConfigKey key, Action<ConfigChangedEvent> callback)
     {
         var entry = _configCache.GetOrAdd(key, k => new ConfigCacheEntry(k, string.Empty, string.Empty, _options.LongPollingTimeoutMs));
-        entry.AddListenerAsync(callback).GetAwaiter().GetResult();
+        entry.AddListenerAsync(callback).ConfigureAwait(false).GetAwaiter().GetResult();
 
         _logger.LogInformation("Added listener for {DataId}/{Group}, total listeners: {Count}",
             key.DataId, key.Group, entry.GetListenerCount());
@@ -51,7 +51,7 @@ public class ConfigListeningManager : IConfigListeningManager
     public void AddAsyncListener(ConfigKey key, Func<ConfigChangedEvent, Task> asyncCallback)
     {
         var entry = _configCache.GetOrAdd(key, k => new ConfigCacheEntry(k, string.Empty, string.Empty, _options.LongPollingTimeoutMs));
-        entry.AddAsyncListenerAsync(asyncCallback).GetAwaiter().GetResult();
+        entry.AddAsyncListenerAsync(asyncCallback).ConfigureAwait(false).GetAwaiter().GetResult();
 
         _logger.LogInformation("Added async listener for {DataId}/{Group}, total listeners: {Count}",
             key.DataId, key.Group, entry.GetListenerCount());
@@ -61,7 +61,7 @@ public class ConfigListeningManager : IConfigListeningManager
     {
         if (_configCache.TryGetValue(key, out var entry))
         {
-            var removed = entry.RemoveListenerAsync(callback).GetAwaiter().GetResult();
+            var removed = entry.RemoveListenerAsync(callback).ConfigureAwait(false).GetAwaiter().GetResult();
 
             if (removed)
             {
@@ -71,9 +71,12 @@ public class ConfigListeningManager : IConfigListeningManager
                 // Remove entry if no more listeners
                 if (!entry.HasListeners())
                 {
-                    _configCache.TryRemove(key, out _);
-                    _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
-                        key.DataId, key.Group);
+                    if (_configCache.TryRemove(key, out var removedEntry))
+                    {
+                        removedEntry.Dispose();
+                        _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
+                            key.DataId, key.Group);
+                    }
                 }
             }
         }
@@ -83,7 +86,7 @@ public class ConfigListeningManager : IConfigListeningManager
     {
         if (_configCache.TryGetValue(key, out var entry))
         {
-            var removed = entry.RemoveAsyncListenerAsync(asyncCallback).GetAwaiter().GetResult();
+            var removed = entry.RemoveAsyncListenerAsync(asyncCallback).ConfigureAwait(false).GetAwaiter().GetResult();
 
             if (removed)
             {
@@ -93,9 +96,12 @@ public class ConfigListeningManager : IConfigListeningManager
                 // Remove entry if no more listeners
                 if (!entry.HasListeners())
                 {
-                    _configCache.TryRemove(key, out _);
-                    _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
-                        key.DataId, key.Group);
+                    if (_configCache.TryRemove(key, out var removedEntry))
+                    {
+                        removedEntry.Dispose();
+                        _logger.LogDebug("Removed cache entry for {DataId}/{Group} (no listeners)",
+                            key.DataId, key.Group);
+                    }
                 }
             }
         }
@@ -149,8 +155,8 @@ public class ConfigListeningManager : IConfigListeningManager
 
     public void Dispose()
     {
-        StopAsync().GetAwaiter().GetResult();
-        
+        StopAsync().ConfigureAwait(false).GetAwaiter().GetResult();
+
         // Safely complete the channel - may already be completed
         try
         {
@@ -160,6 +166,13 @@ public class ConfigListeningManager : IConfigListeningManager
         {
             // Channel already closed, ignore
         }
+
+        // Dispose all cache entries
+        foreach (var entry in _configCache.Values)
+        {
+            entry.Dispose();
+        }
+        _configCache.Clear();
     }
 
     /// <summary>
