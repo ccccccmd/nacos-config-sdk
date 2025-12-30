@@ -164,6 +164,143 @@ public class YourService
 }
 ```
 
+### 4. ASP.NET Core Configuration Integration (Recommended)
+
+**New in v1.1.0+**: Seamlessly integrate Nacos with ASP.NET Core's configuration system. Your existing code using `IConfiguration` works without any changes!
+
+#### Basic Usage
+
+```csharp
+using Nacos.Config.Configuration;
+using Nacos.Config.Extensions;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Step 1: Register Nacos config service
+builder.Services.AddNacosConfigService(options =>
+{
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
+});
+
+// Step 2: Add Nacos configuration source
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP",
+    reloadOnChange: true);
+
+var app = builder.Build();
+
+// Access configuration using standard IConfiguration API
+var encryptionIv = app.Configuration["Encryption:SM4:Iv"];
+var databaseHost = app.Configuration["Database:Host"];
+```
+
+#### Strongly-Typed Configuration
+
+```csharp
+// Define your configuration class
+public class EncryptionConfig
+{
+    public SM4Config? SM4 { get; set; }
+}
+
+public class SM4Config
+{
+    public string? Key { get; set; }
+    public string? Iv { get; set; }
+}
+
+// Bind configuration to strongly-typed object
+var encryptionConfig = app.Configuration
+    .GetSection("Encryption")
+    .Get<EncryptionConfig>();
+
+Console.WriteLine($"SM4 IV: {encryptionConfig?.SM4?.Iv}");
+```
+
+#### Configuration Hot Reload
+
+Configuration changes in Nacos are automatically detected and reloaded:
+
+```csharp
+// Monitor configuration changes
+var changeToken = app.Configuration.GetReloadToken();
+changeToken.RegisterChangeCallback(_ =>
+{
+    Console.WriteLine("Configuration changed!");
+    var newValue = app.Configuration["Encryption:SM4:Iv"];
+    Console.WriteLine($"New IV: {newValue}");
+}, null);
+```
+
+#### Nacos Configuration Format
+
+Store your configuration in Nacos as JSON (dataId: `appsettings.json`):
+
+```json
+{
+  "Encryption": {
+    "SM4": {
+      "Key": "your-encryption-key",
+      "Iv": "your-initialization-vector"
+    }
+  },
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "Name": "mydb"
+  }
+}
+```
+
+The JSON structure is automatically flattened to configuration keys:
+- `Encryption:SM4:Key` → `"your-encryption-key"`
+- `Encryption:SM4:Iv` → `"your-initialization-vector"`
+- `Database:Host` → `"localhost"`
+
+### When to Use Which Approach?
+
+**Use Configuration Integration (`AddNacosConfiguration`) when:**
+- ✅ You want Nacos config to work with existing `IConfiguration` code
+- ✅ You need strongly-typed configuration binding
+- ✅ You want automatic hot reload with `IOptionsMonitor`
+- ✅ You only need to **read** configuration (most common scenario)
+
+**Use INacosConfigService directly when:**
+- ✅ You need to **publish** or **delete** configurations programmatically
+- ✅ You need fine-grained control over config operations
+- ✅ You want to subscribe to specific config changes with custom logic
+- ✅ You're building a configuration management tool
+
+**Can I use both?** Yes! They work together seamlessly:
+
+```csharp
+// Step 1: Register Nacos config service
+builder.Services.AddNacosConfigService(options =>
+{
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
+});
+
+// Step 2: Use Configuration Integration for reading
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP");
+
+// Now you can:
+// - Read config via IConfiguration (automatic)
+// - Publish config via INacosConfigService (manual)
+```
+
 ## Configuration Priority
 
 When retrieving configuration, the following priority order is followed:

@@ -164,6 +164,143 @@ public class YourService
 }
 ```
 
+### 4. ASP.NET Core Configuration 集成（推荐）
+
+**v1.1.0+ 新增**：无缝集成 Nacos 与 ASP.NET Core 配置系统。您现有的 `IConfiguration` 代码无需任何修改即可工作！
+
+#### 基本用法
+
+```csharp
+using Nacos.Config.Configuration;
+using Nacos.Config.Extensions;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 步骤 1：注册 Nacos 配置服务
+builder.Services.AddNacosConfigService(options =>
+{
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
+});
+
+// 步骤 2：添加 Nacos 配置源
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP",
+    reloadOnChange: true);
+
+var app = builder.Build();
+
+// 使用标准的 IConfiguration API 访问配置
+var encryptionIv = app.Configuration["Encryption:SM4:Iv"];
+var databaseHost = app.Configuration["Database:Host"];
+```
+
+#### 强类型配置
+
+```csharp
+// 定义配置类
+public class EncryptionConfig
+{
+    public SM4Config? SM4 { get; set; }
+}
+
+public class SM4Config
+{
+    public string? Key { get; set; }
+    public string? Iv { get; set; }
+}
+
+// 绑定配置到强类型对象
+var encryptionConfig = app.Configuration
+    .GetSection("Encryption")
+    .Get<EncryptionConfig>();
+
+Console.WriteLine($"SM4 IV: {encryptionConfig?.SM4?.Iv}");
+```
+
+#### 配置热重载
+
+Nacos 中的配置变更会自动检测并重新加载：
+
+```csharp
+// 监听配置变更
+var changeToken = app.Configuration.GetReloadToken();
+changeToken.RegisterChangeCallback(_ =>
+{
+    Console.WriteLine("配置已变更！");
+    var newValue = app.Configuration["Encryption:SM4:Iv"];
+    Console.WriteLine($"新的 IV: {newValue}");
+}, null);
+```
+
+#### Nacos 配置格式
+
+在 Nacos 中以 JSON 格式存储配置（dataId: `appsettings.json`）：
+
+```json
+{
+  "Encryption": {
+    "SM4": {
+      "Key": "your-encryption-key",
+      "Iv": "your-initialization-vector"
+    }
+  },
+  "Database": {
+    "Host": "localhost",
+    "Port": 3306,
+    "Name": "mydb"
+  }
+}
+```
+
+JSON 结构会自动扁平化为配置键：
+- `Encryption:SM4:Key` → `"your-encryption-key"`
+- `Encryption:SM4:Iv` → `"your-initialization-vector"`
+- `Database:Host` → `"localhost"`
+
+### 何时使用哪种方式？
+
+**使用 Configuration 集成（`AddNacosConfiguration`）当：**
+- ✅ 希望 Nacos 配置与现有的 `IConfiguration` 代码无缝集成
+- ✅ 需要强类型配置绑定
+- ✅ 需要通过 `IOptionsMonitor` 实现自动热重载
+- ✅ 只需要**读取**配置（最常见场景）
+
+**直接使用 INacosConfigService 当：**
+- ✅ 需要**发布**或**删除**配置
+- ✅ 需要对配置操作进行细粒度控制
+- ✅ 需要订阅特定配置变更并执行自定义逻辑
+- ✅ 正在构建配置管理工具
+
+**可以同时使用两种方式吗？** 可以！它们可以无缝协作：
+
+```csharp
+// 步骤 1：注册 Nacos 配置服务
+builder.Services.AddNacosConfigService(options =>
+{
+    options.ServerAddresses = new List<string> { "http://localhost:8848" };
+    options.Namespace = "your-namespace";
+    options.UserName = "nacos";
+    options.Password = "nacos";
+});
+
+// 步骤 2：使用 Configuration 集成读取配置
+var serviceProvider = builder.Services.BuildServiceProvider();
+builder.Configuration.AddNacosConfiguration(
+    serviceProvider,
+    dataId: "appsettings.json",
+    group: "DEFAULT_GROUP");
+
+// 现在您可以：
+// - 通过 IConfiguration 读取配置（自动）
+// - 通过 INacosConfigService 发布配置（手动）
+```
+
 ## 配置优先级
 
 获取配置时遵循以下优先级:
