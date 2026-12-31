@@ -28,9 +28,11 @@ The cover cycles through the coast, forest and glacier every five seconds. Use t
 
 首页每五秒换一张背景图，按海岸、山林、雪山的顺序循环。点击圆形按钮可以暂停或继续。也可以点击缩略图、在缩略图上用左右键切换，或在背景上横向滑动。切到后台或滚出首屏后，计时器会暂停。系统启用“减少动态效果”时，轮播默认暂停。
 
-The README images are 1440 × 810 screenshots of the first slide. After a visible change to the cover, capture both languages and update [website-en.jpg](../assets/website-en.jpg) and [website-zh-CN.jpg](../assets/website-zh-CN.jpg). Keep the English image URL absolute so the package README can load it.
+Both READMEs link to the site through a [shared banner](../assets/readme.jpg). Keep the English image URL absolute so the package README can load it. The banner uses the coast photo, the slider icon and the project name. The description and links are separate so they stay readable on small screens.
 
-两份 README 各用一张 1440 × 810 的海岸首屏截图。首屏外观变化后，请同步更新上面两张图片。英文版使用绝对地址，方便 NuGet 展示。
+中英文 README 共用一张[横幅](../assets/readme.jpg)，点击后打开对应语言的官网。英文版使用绝对地址，方便 NuGet 展示。横幅保留海岸图、滑杆图标和项目名。简介和链接放在图片下方，方便手机阅读。
+
+Full homepage screenshots · 官网首屏截图 [English](../assets/website-en.jpg) · [简体中文](../assets/website-zh-CN.jpg)
 
 ## Edit the site · 修改页面
 

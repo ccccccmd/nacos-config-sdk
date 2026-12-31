@@ -1,30 +1,24 @@
-<p align="center"><img src="assets/logo.svg" width="72" height="72" alt=""></p>
-<h1 align="center">Nacos.Config.Lite</h1>
-<p align="center">用 HTTP 读取和监听 Nacos 配置的 .NET 客户端，无需 gRPC。</p>
+# [![Nacos.Config.Lite](assets/readme.jpg)](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/)
+
+<p align="center">在 .NET 中通过 HTTP 读取 Nacos 配置，更新 JSON 无需重启应用。</p>
+
 <p align="center">
-  <a href="README.md" lang="en">English</a> ·
-  <a href="https://ccccccmd.github.io/nacos-config-sdk/zh-CN/">官网</a> ·
-  <a href="https://www.nuget.org/packages/Nacos.Config.Lite/">NuGet</a> ·
-  <a href="samples/README.md">示例</a> ·
-  <a href="docs/configuration.md">配置参考</a> ·
-  <a href="CHANGELOG.md">更新记录</a> ·
-  <a href="LICENSE">Apache 2.0</a>
+  <a href="README.md" lang="en">English</a> &nbsp;·&nbsp;
+  <a href="https://ccccccmd.github.io/nacos-config-sdk/zh-CN/quick-start/">文档</a> &nbsp;·&nbsp;
+  <a href="https://ccccccmd.github.io/nacos-config-sdk/zh-CN/#reload">演示</a> &nbsp;·&nbsp;
+  <a href="https://www.nuget.org/packages/Nacos.Config.Lite/">NuGet</a>
 </p>
-<p align="center"><sub>支持 .NET 6、8、9、10。已在 .NET 10 和 Nacos 2.3.2 单机版上验证读写和热更新。</sub></p>
 
-在 ASP.NET Core 里读取 JSON，可以直接用 `IConfiguration`。如果需要原文、变更回调，或要发布和删除配置，可以用 `INacosConfigService`。两种方式共用同一个客户端。
-
-## 在 ASP.NET Core 中读取配置
-
-在本机启动 Nacos 2.3.2，地址为 `http://localhost:8848`，示例使用未开启鉴权的本地实例。[构建指南](BUILD.md) 提供了 Docker 启动命令。
-
-打开 Nacos 控制台，在 public 命名空间发布下面的 JSON。**Data ID** 填 `greeting.json`，**Group** 填 `DEFAULT_GROUP`。
-
-```json
-{ "Demo": { "Message": "Hello from Nacos" } }
+```sh
+dotnet add package Nacos.Config.Lite
 ```
 
-用 .NET 10 SDK 创建一个 Web 项目。已有项目只需执行最后一条安装命令。
+## ASP.NET Core 热更新
+
+<details>
+<summary>新建 .NET 项目并启动本地 Nacos</summary>
+
+用 .NET 10 SDK 新建项目并安装包。
 
 ```sh
 dotnet new web -n NacosDemo
@@ -32,7 +26,21 @@ cd NacosDemo
 dotnet add package Nacos.Config.Lite
 ```
 
-将 `Program.cs` 的内容替换为以下代码。
+[用 Docker 启动 Nacos 2.3.2](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/quick-start/#server)。示例连接 `http://localhost:8848`，仅在本机运行，未开启鉴权。
+
+</details>
+
+在 Nacos 的 public 命名空间发布以下 JSON。Data ID 填 `greeting.json`，Group 填 `DEFAULT_GROUP`。
+
+```json
+{
+  "Demo": {
+    "Message": "Hello from Nacos"
+  }
+}
+```
+
+将示例项目的 `Program.cs` 替换为以下代码。
 
 ```csharp
 using Nacos.Config.Configuration;
@@ -41,7 +49,8 @@ using Nacos.Config.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddNacosConfigService(options =>
 {
-    options.ServerAddresses.Add(builder.Configuration["Nacos:Server"] ?? "http://localhost:8848");
+    var server = builder.Configuration["Nacos:Server"] ?? "http://localhost:8848";
+    options.ServerAddresses.Add(server);
     options.EnableSnapshot = false;
 });
 
@@ -49,37 +58,43 @@ var app = builder.Build();
 builder.Configuration.AddNacosConfiguration(
     app.Services, "greeting.json", "DEFAULT_GROUP", reloadOnChange: true);
 
-app.MapGet("/", (IConfiguration config) => config["Demo:Message"] ?? "(missing)");
+app.MapGet("/", (IConfiguration config) =>
+    config["Demo:Message"] ?? "(missing)");
 app.Run();
 ```
 
-运行项目，然后打开 [localhost:5080](http://localhost:5080/)。
+运行示例，打开 [localhost:5080](http://localhost:5080/)。页面会显示 `Hello from Nacos`。
 
 ```sh
 dotnet run --no-launch-profile -- --urls http://localhost:5080
 ```
 
-页面会显示 `Hello from Nacos`。在 Nacos 中修改 `Message` 并重新发布，刷新页面就能看到新值，无需重启应用。这个接口只用于在本机查看示例问候语，请勿用它展示业务配置。
+在 Nacos 中修改 `Message` 并发布。等应用收到变更后，刷新页面，`IConfiguration` 就会读到新值。这个接口仅供本机查看示例问候语，请勿用它展示业务配置。
 
-如果页面显示 `(missing)`，先核对服务地址、命名空间 ID、Group 和 Data ID。请**先发布 JSON，再启动应用**。配置提供程序首次加载到有效 JSON 后才会订阅变更。首次读取失败或内容为空时，修正配置后需要重启示例。
+<details>
+<summary>页面显示 (missing)，或者配置没有更新</summary>
 
-[在浏览器里试试热更新](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/#reload)，看看发布的 JSON 格式有误或整条配置被删除时，应用会保留哪句问候语。演示无需连接 Nacos。
+先核对服务地址、命名空间 ID、Group 和 Data ID。首次加载有效 JSON 后，应用才会订阅变更。如果首次读取失败或返回空内容，请先发布有效 JSON，再重启示例。
 
-<p align="center">
-  <a href="https://ccccccmd.github.io/nacos-config-sdk/zh-CN/"><img src="assets/website-zh-CN.jpg" width="720" alt="打开 Nacos.Config.Lite 中文官网，查看快速开始和热更新演示"></a>
-</p>
+[在浏览器里试试热更新](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/#reload)。发布错误的 JSON 或删除配置，看看应用会保留哪个值。演示无需连接 Nacos。
+
+</details>
 
 ## 服务端兼容性
 
+SDK 支持 .NET 6、8、9、10，通过 HTTP 长轮询监听配置，无需 gRPC。
+
 | Nacos 版本 | 验证范围 |
 | --- | --- |
-| 2.3.2 | 集成测试在未开启鉴权的单机实例上通过，覆盖读取、发布、删除、变更回调和 JSON 热更新。 |
-| 其他 2.x 和 1.x | 尚未验证兼容性。 |
-| 3.x | 尚未适配。SDK 仍调用 `/v1/cs/configs` 和 `/v1/cs/configs/listener`，[3.x 客户端 API](https://nacos.io/docs/latest/manual/user/open-api/) 不提供 HTTP 长轮询监听接口。 |
+| 2.3.2 | 已在 .NET 10 和未开启鉴权的单机实例上验证读取、发布、删除、回调和 JSON 热更新。 |
+| 其他 2.x 和 1.x | 尚未验证。 |
+| 3.x | 暂不支持。SDK 依赖 `/v1/cs/configs` 和 `/v1/cs/configs/listener`，[3.x 客户端 API](https://nacos.io/docs/latest/manual/user/open-api/) 不提供 HTTP 长轮询监听接口。 |
 
 ## 读取原文或监听单条配置
 
-如果只需要客户端，注册 `AddNacosConfigService` 后可以省略 `AddNacosConfiguration`。在 `Program.cs` 顶部加上 `using Nacos.Config.Core;`，把这段代码放在 `builder.Build()` 之后、`app.Run()` 之前。
+用 `INacosConfigService` 可以直接读取原文、订阅变更或[发布和删除配置](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/api/#write)。只用这个接口时，保留 `AddNacosConfigService` 即可省略 `AddNacosConfiguration`。
+
+在 `Program.cs` 顶部加上 `using Nacos.Config.Core;`，把这段代码放在 `builder.Build()` 之后、`app.Run()` 之前。
 
 ```csharp
 var client = app.Services.GetRequiredService<INacosConfigService>();
@@ -110,7 +125,9 @@ SDK 默认启用本地文件。上面的示例关闭了这个选项，便于确�
 
 快照会保存配置原文。配置含敏感信息时，先查看[文件路径、认证与超时设置](docs/configuration.md)。示例中的 Nacos 配置源最后加入，后续读取同名键时以 Nacos 的值为准。
 
-## 开发资料
+## 项目资料
+
+[配置参考](docs/configuration.md) · [控制台示例](samples/README.md) · [更新记录](CHANGELOG.md) · [Apache 2.0](LICENSE)
 
 [构建与测试](BUILD.md) · [测试用例](tests/README.md) · [性能实测](benchmarks/README.md) · [NuGet 打包](NUGET.md)
 

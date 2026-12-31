@@ -95,10 +95,16 @@ def examples():
             raise ValueError(f"Expected one example containing {marker!r}")
         return matches[0]
 
+    # The README also offers a one-line install for existing projects.
+    install = containing(main, "dotnet new web -n NacosDemo")
+    add_package = "dotnet add package Nacos.Config.Lite"
+    if add_package not in main or install.splitlines()[-1] != add_package:
+        raise ValueError("The README install commands must match")
+
     return {
         "docker": ("Docker", containing(blocks("BUILD.md"), "docker run")),
         "greeting": ("greeting.json", containing(main, "Hello from Nacos")),
-        "install": ("CLI", containing(main, "dotnet add package Nacos.Config.Lite")),
+        "install": ("CLI", install),
         "program": ("Program.cs", containing(main, "AddNacosConfiguration(")),
         "run": ("CLI", containing(main, "--urls")),
         "client": ("Program.cs", containing(main, "client.Subscribe(")),
