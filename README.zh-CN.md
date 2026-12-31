@@ -1,4 +1,4 @@
-# [![Nacos.Config.Lite](assets/readme.jpg)](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/)
+[![Nacos.Config.Lite](assets/readme.jpg)](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/)
 
 <p align="center">在 .NET 中通过 HTTP 读取 Nacos 配置，更新 JSON 无需重启应用。</p>
 
@@ -16,7 +16,7 @@ dotnet add package Nacos.Config.Lite
 ## ASP.NET Core 热更新
 
 <details>
-<summary>新建 .NET 项目并启动本地 Nacos</summary>
+<summary>新建项目并启动本地 Nacos</summary>
 
 用 .NET 10 SDK 新建项目并安装包。
 

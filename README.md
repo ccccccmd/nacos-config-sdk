@@ -1,4 +1,4 @@
-# [![Nacos.Config.Lite](https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/assets/readme.jpg)](https://ccccccmd.github.io/nacos-config-sdk/)
+[![Nacos.Config.Lite](https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/assets/readme.jpg)](https://ccccccmd.github.io/nacos-config-sdk/)
 
 <p align="center">Read Nacos settings over HTTP in .NET. Reload JSON without restarting your app.</p>
 
@@ -16,7 +16,7 @@ dotnet add package Nacos.Config.Lite
 ## Hot reload in ASP.NET Core
 
 <details>
-<summary>Create a .NET project and start Nacos locally</summary>
+<summary>Set up the app and Nacos locally</summary>
 
 Create a web app with the .NET 10 SDK and install the package.
 
