@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/src/icon.png" width="72" height="72" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/assets/logo.svg" width="72" height="72" alt=""></p>
 <h1 align="center">Nacos.Config.Lite</h1>
 <p align="center">A .NET client that reads and watches Nacos configuration over HTTP. No gRPC required.</p>
 <p align="center">

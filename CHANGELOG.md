@@ -4,8 +4,11 @@
 
 ## Unreleased · 尚未发布
 
+- The new icon shows three mint sliders on a dark teal background.
 - The console sample reads one entry by default. Use `watch` to follow JSON changes or `roundtrip` to publish and remove a temporary entry. The sample now targets .NET 10.
 - The English and Chinese guides use the same ASP.NET Core example. The repository now includes a configuration reference, contribution guidelines and a private security reporting link.
+
+新图标采用深青色底和三枚薄荷绿滑块。
 
 控制台示例改用 .NET 10，默认只读取一条配置。运行 `watch` 可以持续监听 JSON 变更，需要演示发布和删除时再运行 `roundtrip`。
 

@@ -1,13 +1,13 @@
-<p align="center"><img src="https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/src/icon.png" width="72" height="72" alt=""></p>
+<p align="center"><img src="assets/logo.svg" width="72" height="72" alt=""></p>
 <h1 align="center">Nacos.Config.Lite</h1>
 <p align="center">用 HTTP 读取和监听 Nacos 配置的 .NET 客户端，无需 gRPC。</p>
 <p align="center">
   <a href="README.md" lang="en">English</a> ·
   <a href="https://www.nuget.org/packages/Nacos.Config.Lite/">NuGet</a> ·
-  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/samples/README.md">示例</a> ·
-  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/docs/configuration.md">配置参考</a> ·
-  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/CHANGELOG.md">更新记录</a> ·
-  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/LICENSE">Apache 2.0</a>
+  <a href="samples/README.md">示例</a> ·
+  <a href="docs/configuration.md">配置参考</a> ·
+  <a href="CHANGELOG.md">更新记录</a> ·
+  <a href="LICENSE">Apache 2.0</a>
 </p>
 <p align="center"><sub>支持 .NET 6、8、9、10。已在 .NET 10 和 Nacos 2.3.2 单机版上验证读写和热更新。</sub></p>
 

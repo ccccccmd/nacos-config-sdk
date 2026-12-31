@@ -16,9 +16,9 @@ Check the `.nupkg` as a ZIP archive. Check for `README.md`, `icon.png`, a `.nusp
 
 按 ZIP 格式查看 `.nupkg`，确认包含 `README.md`、`icon.png`、`.nuspec` 清单，以及 `lib/` 下四个目标框架各自的 DLL 和 XML 文档。对应的 `.snupkg` 包含调试符号。
 
-The project packs the English README and [package icon](src/icon.png) into the archive. Changes on GitHub do not update an existing [NuGet package README](https://learn.microsoft.com/en-us/nuget/nuget-org/package-readme-on-nuget-org).
+The project packs the English README and [package icon](src/icon.png) into the archive. Export the [SVG source](assets/logo.svg) as a 128 × 128 PNG with transparent corners. Changes on GitHub do not update an existing [NuGet package README](https://learn.microsoft.com/en-us/nuget/nuget-org/package-readme-on-nuget-org).
 
-项目将英文首页和[包图标](src/icon.png)打入归档。修改 GitHub 上的文件不会改变已发布包的展示内容。
+项目将英文首页和[包图标](src/icon.png)打入归档。更新图标时，将 [SVG 源文件](assets/logo.svg) 导出为 128 × 128 的 PNG，保留四角的透明区域。修改 GitHub 上的文件不会改变已发布包的展示内容。
 
 ## Check the source revision · 核对源码版本
 
