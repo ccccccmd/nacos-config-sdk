@@ -22,6 +22,16 @@ Open [English](http://127.0.0.1:8080/) or [中文](http://127.0.0.1:8080/zh-CN/)
 
 打开上面的本地链接，修改问候语并应用修改。分别试一次错误 JSON 和删除配置，应用应保留刚才的问候语。再用窄屏检查菜单，复制示例代码，并在文章中切换语言，确认仍停留在同一节。
 
+## Check the slideshow · 检查首屏轮播
+
+The cover cycles through the coast, forest and glacier every five seconds. Use the round button to pause or resume. Select a thumbnail, use the arrow keys on a thumbnail or swipe the cover to choose a photo. The timer stops while the tab is hidden or the cover is out of view. With reduced motion on, the slideshow starts paused.
+
+首页每五秒换一张背景图，按海岸、山林、雪山的顺序循环。点击圆形按钮可以暂停或继续。也可以点击缩略图、在缩略图上用左右键切换，或在背景上横向滑动。切到后台或滚出首屏后，计时器会暂停。系统启用“减少动态效果”时，轮播默认暂停。
+
+The README images are 1440 × 810 screenshots of the first slide. After a visible change to the cover, capture both languages and update [website-en.jpg](../assets/website-en.jpg) and [website-zh-CN.jpg](../assets/website-zh-CN.jpg). Keep the English image URL absolute so the package README can load it.
+
+两份 README 各用一张 1440 × 810 的海岸首屏截图。首屏外观变化后，请同步更新上面两张图片。英文版使用绝对地址，方便 NuGet 展示。
+
 ## Edit the site · 修改页面
 
 - [build.py](../site/build.py) defines the page titles, descriptions and language paths. [main.html](../site/main.html) contains the shared navigation and footer.

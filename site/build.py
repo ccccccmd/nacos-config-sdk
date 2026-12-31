@@ -196,6 +196,8 @@ def page(lang, slug, snippets):
     else:
         choices = "".join(
             f'<button type="button" data-scene="{key}" aria-label="{name[i]}" '
+            f'data-src="{root}assets/{key}.webp" '
+            f'data-srcset="{root}assets/{key}-960.webp 960w, {root}assets/{key}.webp 1774w" '
             f'aria-pressed="{str(key == scene).lower()}"><img src="{root}assets/{key}-216.webp" '
             f'width="108" height="54" alt=""></button>' for key, name in SCENES.items())
         content = render("home.html", i, **common, choices=choices)

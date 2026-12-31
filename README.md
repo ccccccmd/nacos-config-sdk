@@ -63,6 +63,12 @@ The page shows `Hello from Nacos`. Change `Message` in Nacos, publish again and 
 
 If the page shows `(missing)`, check the server address, namespace ID, group and data ID. Publish valid JSON **before** starting the app. If the first load fails or returns no content, restart the app after correcting the entry. The provider starts listening only after it loads JSON.
 
+[Try hot reload in your browser](https://ccccccmd.github.io/nacos-config-sdk/#reload) to see which greeting the app keeps if you publish invalid JSON or delete the entry. The demo runs without a Nacos server.
+
+<p align="center">
+  <a href="https://ccccccmd.github.io/nacos-config-sdk/"><img src="https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/assets/website-en.jpg" width="720" alt="Open the Nacos.Config.Lite website with the quick start and hot reload demo"></a>
+</p>
+
 ## Choose a server version
 
 | Nacos server | What we checked |

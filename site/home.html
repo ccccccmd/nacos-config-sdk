@@ -17,7 +17,17 @@
       <button type="button" class="command copy" aria-label="{{Copy the NuGet install command|复制 NuGet 安装命令}}">
         <span aria-hidden="true">$$</span><code>dotnet add package Nacos.Config.Lite</code><svg aria-hidden="true"><use href="#copy"/></svg>
       </button>
-      <div class="scenes" role="group" aria-label="{{Background photo|切换背景图}}">$choices</div>
+      <div class="scenes" role="group" aria-label="{{Background photos|背景图轮播}}">
+        <button type="button" class="rotation" data-pause="{{Pause slideshow|暂停轮播}}" data-play="{{Play slideshow|播放轮播}}">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="track" cx="22" cy="22" r="19"/>
+            <circle class="progress" cx="22" cy="22" r="19" pathLength="100" transform="rotate(-90 22 22)"/>
+            <path class="pause" d="M19 16.5v11m6-11v11"/>
+            <path class="play" d="M18 15.5 29 22l-11 6.5Z"/>
+          </svg>
+        </button>
+        $choices
+      </div>
     </div>
   </div>
 </section>
@@ -25,7 +35,7 @@
   <div class="wrap">
     <div class="split">
       <div class="explain">
-        <h2 id="demo-h" data-moment="word-highlight">{{What will the <span>next request</span> read?|<span>下一次请求</span>会读到什么？}}</h2>
+        <h2 id="demo-h">{{What will the <span>next request</span> read?|<span>下一次请求</span>会读到什么？}}</h2>
         <p>{{Edit the greeting and apply the change. The next request reads <code>Demo:Message</code> through <code>IConfiguration</code>.|改一句问候语，点击“应用修改”。下一次请求会通过 <code>IConfiguration</code> 读取 <code>Demo:Message</code>。}}</p>
         <p>{{Try invalid JSON or delete the entry. The app keeps the last valid greeting in both cases.|如果 JSON 格式有误，或整条配置被删除，应用会保留上一次的有效值。}}</p>
         <a class="more" href="quick-start/#reload">{{Run it with Nacos|在本机验证热更新}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -41,7 +51,7 @@
   }
 }</textarea>
         <div class="edits">
-          <button class="btn apply" type="button" id="apply">{{Apply edit|应用修改}}</button>
+          <button class="btn primary" type="button" id="apply">{{Apply edit|应用修改}}</button>
           <button type="button" id="invalid">{{Try invalid JSON|试试错误 JSON}}</button>
           <button type="button" id="remove">{{Delete entry|删除配置}}</button>
         </div>
@@ -64,7 +74,7 @@
       <div class="explain">
         <h2 id="guide-h">{{Developer guide|开发指南}}</h2>
         <p>{{Use <code>IConfiguration</code> for JSON. For plain text, YAML or a callback on one entry, use <code>INacosConfigService</code>.|在 ASP.NET Core 中，用 <code>IConfiguration</code> 读取 JSON。需要读取纯文本、YAML 原文或监听一条配置时，用 <code>INacosConfigService</code>。}}</p>
-        <a class="btn examples" href="${blob}samples/README.md">{{View console examples|查看控制台示例}}<svg aria-hidden="true"><use href="#out"/></svg></a>
+        <a class="more" href="${blob}samples/README.md">{{View console examples|查看控制台示例}}<svg aria-hidden="true"><use href="#out"/></svg></a>
       </div>
       <div class="directory">
         <a href="quick-start/">{{Install the package and read JSON|安装包，读取第一条配置}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>

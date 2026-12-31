@@ -63,6 +63,12 @@ dotnet run --no-launch-profile -- --urls http://localhost:5080
 
 如果页面显示 `(missing)`，先核对服务地址、命名空间 ID、Group 和 Data ID。请**先发布 JSON，再启动应用**。配置提供程序首次加载到有效 JSON 后才会订阅变更。首次读取失败或内容为空时，修正配置后需要重启示例。
 
+[在浏览器里试试热更新](https://ccccccmd.github.io/nacos-config-sdk/zh-CN/#reload)，看看发布的 JSON 格式有误或整条配置被删除时，应用会保留哪句问候语。演示无需连接 Nacos。
+
+<p align="center">
+  <a href="https://ccccccmd.github.io/nacos-config-sdk/zh-CN/"><img src="assets/website-zh-CN.jpg" width="720" alt="打开 Nacos.Config.Lite 中文官网，查看快速开始和热更新演示"></a>
+</p>
+
 ## 服务端兼容性
 
 | Nacos 版本 | 验证范围 |

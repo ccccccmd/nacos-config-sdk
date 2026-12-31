@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-from build import BASE, GITHUB, LANGS, OUTPUT, PAGES, REPO, route
+from build import BASE, GITHUB, LANGS, OUTPUT, PAGES, REPO, SCENES, route
 
 
 class Document(HTMLParser):
@@ -17,6 +17,9 @@ class Document(HTMLParser):
         self.links = set()
         self.alternates = {}
         self.chapters = []
+        self.scenes = []
+        self.selected = []
+        self.has_rotation = False
         self.meta = {}
         self.h1 = 0
         html = (OUTPUT / path / "index.html").read_text(encoding="utf-8")
@@ -30,12 +33,20 @@ class Document(HTMLParser):
         if "id" in attrs:
             assert attrs["id"] not in self.ids, f"Duplicate ID in {self.path}: {attrs['id']}"
             self.ids.add(attrs["id"])
-        for key in ("href", "src"):
+        for key in ("href", "src", "data-src"):
             if attrs.get(key):
                 self.links.add(attrs[key])
-        for candidate in attrs.get("srcset", "").split(","):
+        for candidate in attrs.get("srcset", attrs.get("data-srcset", "")).split(","):
             if candidate.strip():
                 self.links.add(candidate.split()[0])
+        if "data-scene" in attrs:
+            self.scenes.append(attrs["data-scene"])
+            assert attrs["aria-label"] and attrs["data-src"] and attrs["data-srcset"], self.path
+            if attrs["aria-pressed"] == "true":
+                self.selected.append(attrs["data-scene"])
+        if "rotation" in attrs.get("class", "").split():
+            assert attrs["data-pause"] and attrs["data-play"], self.path
+            self.has_rotation = True
         if tag == "html":
             self.lang = attrs["lang"]
         if tag == "h1":
@@ -61,6 +72,9 @@ class Document(HTMLParser):
         assert self.chapters == pages[route("en", slug)].chapters, address
         if slug:
             assert all("#" + chapter in self.links for chapter in self.chapters), address
+        else:
+            assert self.has_rotation and self.scenes == list(SCENES), address
+            assert self.selected == [PAGES[""][3]], address
         self.links.add(self.meta["og:image"])
         for href in self.links:
             url = urljoin(address, href)

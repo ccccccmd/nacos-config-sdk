@@ -62,49 +62,128 @@ document.querySelectorAll(".copy").forEach(button => {
 
 function setupScenes() {
   const hero = $(".hero");
-  const buttons = [...document.querySelectorAll("[data-scene]")];
+  const strip = $(".scenes");
+  const toggle = $(".rotation");
+  const ring = toggle.querySelector(".progress");
+  const buttons = [...strip.querySelectorAll("[data-scene]")];
+  const first = hero.querySelector(".photo");
+  const photos = [first];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const delay = 5000;
+  let playing = !motion.matches;
+  let pausedByUser = false;
+  let inView = !("IntersectionObserver" in window);
   let index = 0;
+  let next = 1;
   let request = 0;
-  async function show(next, focus = false) {
-    const target = (next + buttons.length) % buttons.length;
-    const id = ++request;
-    if (focus) buttons[target].focus();
-    const image = new Image();
-    image.alt = "";
-    image.sizes = hero.querySelector(".photo").sizes;
-    const full = buttons[target].querySelector("img").src.replace("-216.webp", ".webp");
-    image.srcset = `${full.replace(".webp", "-960.webp")} 960w, ${full} 1774w`;
-    image.src = full;
-    try { await image.decode(); } catch { return; }
-    if (id !== request) return;
-    const previous = hero.querySelector(".photo");
-    image.className = "photo";
-    hero.prepend(image);
-    previous.className = "fading";
-    setTimeout(() => previous.remove(), 550);
-    index = target;
-    buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === index)));
+  let timer, warmup, progress, start;
+
+  function photoAt(n) {
+    if (!photos[n]) {
+      const { scene, src, srcset } = buttons[n].dataset;
+      const image = new Image();
+      image.dataset.cover = scene;
+      image.alt = "";
+      image.sizes = first.sizes;
+      image.srcset = srcset;
+      image.src = src;
+      photos[n] = image;
+    }
+    return photos[n];
   }
+
+  function cancel() {
+    clearTimeout(warmup);
+    clearTimeout(timer);
+    timer = null;
+    progress?.cancel();
+  }
+
+  function schedule() {
+    cancel();
+    if (!playing || !inView || document.hidden || start || strip.querySelector("[data-scene]:focus-visible")) return;
+    // Fetch only the next photo, after the current one has had time to paint.
+    warmup = setTimeout(() => photoAt(next), delay / 2);
+    timer = setTimeout(() => show(next, timer), delay);
+    if (!motion.matches && ring.animate) {
+      progress = ring.animate({ strokeDashoffset: [100, 0] }, { duration: delay, fill: "forwards" });
+    }
+  }
+
+  function setPlaying(enabled) {
+    playing = enabled;
+    toggle.classList.toggle("paused", !playing);
+    toggle.title = playing ? toggle.dataset.pause : toggle.dataset.play;
+    toggle.setAttribute("aria-label", toggle.title);
+    schedule();
+  }
+
+  async function show(position, tick = null) {
+    if (tick === null) cancel();
+    const id = ++request;
+    const target = (position + buttons.length) % buttons.length;
+    const image = photoAt(target);
+    const ready = await image.decode().then(() => true, () => false);
+    // A newer choice, a pause or a hidden tab can invalidate a pending decode.
+    if (id !== request || (tick !== null && tick !== timer)) return;
+    next = (target + 1) % buttons.length;
+    if (!ready && target !== index) {
+      // Keep the current cover and retry the failed image on the next lap.
+      photos[target] = null;
+    } else if (target !== index) {
+      hero.querySelector(".fading")?.remove();
+      const previous = photos[index];
+      if (motion.matches) previous.remove();
+      else previous.className = "fading";
+      image.className = "photo";
+      hero.prepend(image);
+      index = target;
+      buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === index)));
+    }
+    schedule();
+  }
+
+  hero.addEventListener("animationend", event => {
+    if (event.target.matches(".fading")) event.target.remove();
+  });
+  toggle.addEventListener("click", () => {
+    pausedByUser = playing;
+    setPlaying(!playing);
+  });
+  motion.addEventListener("change", () => setPlaying(!motion.matches && !pausedByUser));
+  document.addEventListener("visibilitychange", schedule);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .35;
+      schedule();
+    }, { threshold: .35 }).observe(hero);
+  }
+  strip.addEventListener("focusin", schedule);
+  strip.addEventListener("focusout", () => queueMicrotask(schedule));
   buttons.forEach((button, n) => {
     button.addEventListener("click", () => show(n));
     button.addEventListener("keydown", event => {
-      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-        event.preventDefault();
-        show(n + (event.key === "ArrowRight" ? 1 : -1), true);
-      }
+      if (!["ArrowRight", "ArrowLeft"].includes(event.key) || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const target = (n + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[target].focus({ preventScroll: true });
+      show(target);
     });
   });
-  let start;
   hero.addEventListener("touchstart", e => {
-    start = e.touches.length === 1 ? e.touches[0] : null;
+    start = e.touches.length === 1 && !e.target.closest("button, a") ? e.touches[0] : null;
+    schedule();
   }, { passive: true });
   hero.addEventListener("touchend", e => {
     if (!start) return;
     const dx = start.clientX - e.changedTouches[0].clientX;
     const dy = start.clientY - e.changedTouches[0].clientY;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > 2 * Math.abs(dy)) show(index + Math.sign(dx));
     start = null;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > 2 * Math.abs(dy)) show(index + Math.sign(dx));
+    else schedule();
   });
+  hero.addEventListener("touchcancel", () => { start = null; schedule(); });
+  setPlaying(playing);
 }
 
 function setupDemo() {

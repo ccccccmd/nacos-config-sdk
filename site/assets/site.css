@@ -37,7 +37,7 @@ img { display: block }
 :where(.hero, .demo, .nav, footer, .sample, .masthead) :focus-visible { outline-color: var(--mint) }
 .wrap { margin-inline: auto; width: min(calc(100% - var(--gutter) * 2), var(--max)) }
 .nav { position: absolute; z-index: 5; inset: 0 0 auto; color: white }
-.nav-bar, .nav nav, .nav a, .brand, .tools, .btn, .spec, .actions, .more, .base, .scenes, .command, .panel-bar, .panel-bar label, .edits, .endpoint, .directory a, .foot-links, .foot-links nav, .credits, .file {
+.nav-bar, .nav nav, .nav a, .brand, .tools, .btn, .spec, .actions, .more, .base, .command, .panel-bar, .panel-bar label, .edits, .endpoint, .directory a, .foot-links, .foot-links nav, .credits, .file {
   display: flex; align-items: center
 }
 .nav-bar { min-height: clamp(82px, 10svh, 105px); justify-content: space-between; gap: 20px; font-weight: 500 }
@@ -54,9 +54,13 @@ img { display: block }
 .tools { gap: 24px }
 .lang, .github { gap: 8px; white-space: nowrap }
 .tools svg { width: 18px; height: 18px }
-.github { padding-inline: 19px; border: 1px solid #ffffff80; border-radius: 30px; transition: background .2s, border-color .2s }
+.github, .command {
+  border: 1px solid #ffffff70; border-radius: 40px; background: #021f244d;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.github { padding-inline: 19px }
 .github svg, .spec svg { width: 16px; height: 16px }
-.github:hover { background: #ffffff19; border-color: white }
+.github:hover, .command:hover { background: #16454db3; border-color: white }
 .nav .compact { display: none }
 
 /* Panoramas */
@@ -66,14 +70,17 @@ img { display: block }
 .fading { animation: fade .5s both }
 .hero::before, .masthead::before {
   content: ""; z-index: -1;
-  background: linear-gradient(180deg, #04131587, transparent 29%, transparent 57%, #020f14a8),
+  background: linear-gradient(180deg, #041315ad, #04131515 23%, #04131538 39%, transparent 64%, #020f14a8),
               linear-gradient(90deg, #00192094 0%, #00182142 50%, transparent 86%);
 }
 .hero { touch-action: pan-y pinch-zoom }
 .hero > img { z-index: 0 }
+.hero > img[data-cover="forest"] { filter: brightness(.72) }
 .hero::before { z-index: 1 }
-.hero .wrap { position: relative; z-index: 2 }
-.hero .wrap { display: grid; min-height: max(620px, 100svh); grid-template-rows: 1fr auto; padding-top: clamp(90px, 13svh, 155px); padding-bottom: clamp(38px, 7.3svh, 105px) }
+.hero .wrap {
+  position: relative; z-index: 2; display: grid; min-height: max(620px, 100svh);
+  grid-template-rows: 1fr auto; padding-top: clamp(90px, 13svh, 155px); padding-bottom: clamp(38px, 7.3svh, 105px)
+}
 .hero-text { align-self: center; min-width: 0; padding-block: 48px 72px }
 [data-enter] .hero-text { animation: enter .7s cubic-bezier(.22, .75, .2, 1) }
 [data-enter] .lead, [data-enter] .actions { animation: enter .55s .15s backwards ease-out }
@@ -86,7 +93,7 @@ img { display: block }
 .hero h1 {
   font-size: clamp(56px, 10.35vw, 164px); font-weight: 710; line-height: 1.05;
   letter-spacing: -.04em; margin: 10px 0 clamp(24px, 4.4svh, 52px);
-  text-shadow: 0 5px 40px #051d2426;
+  text-shadow: 0 3px 15px #051d2426, 0 5px 40px #051d2426;
 }
 .point { color: var(--mint) }
 .lead { font-size: clamp(21px, 2.04vw, 34px); line-height: 1.37; letter-spacing: -.025em; font-weight: 450; text-wrap: balance; text-shadow: 0 2px 22px #001b22a1 }
@@ -99,34 +106,45 @@ img { display: block }
 .try { gap: 10px }
 .try svg { width: 25px; height: 25px; transition: transform .2s }
 .try:hover svg { transform: scale(1.12); color: var(--mint) }
-.examples { background: var(--deep); color: white; padding: 0 25px; width: fit-content; margin-top: 30px }
-.examples:hover { background: var(--teal) }
-.primary svg, .more svg, .directory svg, .github svg, .spec svg, .examples svg { transition: transform .24s }
+.primary svg, .more svg, .directory svg, .github svg, .spec svg { transition: transform .24s }
 :is(.primary, .more, .directory a):hover svg { transform: translateX(4px) }
-:is(.github, .spec a, .examples):hover svg, .more[href^="https"]:hover svg { transform: translate(2px, -2px) }
+:is(.github, .spec a):hover svg, .more[href^="https"]:hover svg { transform: translate(2px, -2px) }
 .base { justify-content: space-between; gap: 26px }
 .command {
-  width: fit-content; min-height: 54px; padding: 0 20px; gap: 14px;
-  border-radius: 12px; border: 1px solid #ffffff54; background: #0a24294d;
-  backdrop-filter: blur(16px); font: 15px/1.35 var(--mono); transition: background .2s, transform .2s;
+  flex: none; min-height: 54px; padding: 0 22px; gap: 14px;
+  backdrop-filter: blur(16px); font: 15px/1.35 var(--mono);
 }
-.command:hover { background: #17464e99 }
 .command span { color: var(--mint) }
 .command svg { margin-left: 12px }
-.scenes { gap: 13px }
-.scenes button {
-  width: clamp(90px, 7.65vw, 128px); aspect-ratio: 2; padding: 3px;
+.scenes {
+  display: grid; grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  align-items: center; gap: 13px; width: clamp(340px, 23vw + 83px, 467px);
+}
+.rotation { width: 44px; height: 44px; border-radius: 50% }
+.rotation svg { width: 100%; height: 100% }
+.rotation .track { fill: #021f2473; stroke: #ffffff80; stroke-width: 1.4 }
+.rotation .progress { stroke: var(--mint); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-width: 2.4 }
+.rotation .pause { stroke-width: 3 }
+.rotation .play { fill: currentColor; stroke: none }
+.rotation:is(:hover, :focus-visible) .track { stroke: white }
+.rotation.paused .pause, .rotation:not(.paused) .play { display: none }
+.scenes [data-scene] {
+  width: 100%; min-height: 44px; aspect-ratio: 2; padding: 3px;
   border-radius: 12px; border: 2px solid transparent; transition: transform .23s, border-color .23s
 }
-.scenes button[aria-pressed="true"] { border-color: white }
-.scenes button:hover { transform: translateY(-3px) }
+.scenes [aria-pressed="true"] { border-color: white }
+.scenes [data-scene]:hover { transform: translateY(-3px) }
 .scenes img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; box-shadow: 0 0 0 1px #ffffff54 }
-#notice:not(:empty) { position: fixed; z-index: 8; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 22px; color: var(--ink); background: var(--mint); border-radius: 24px; text-align: center; box-shadow: 0 4px 24px #00131438 }
+#notice { position: fixed; z-index: 8; left: 50%; bottom: 28px; transform: translateX(-50%); pointer-events: none }
+#notice:not(:empty) { padding: 10px 22px; color: var(--ink); background: var(--mint); border-radius: 24px; text-align: center; box-shadow: 0 4px 24px #00131438 }
 
 /* Local hot reload simulation and chapter directory */
 .split {
   min-height: min(100svh, 1300px); padding-block: clamp(72px, 12svh, 146px); display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(45px, 8vw, 156px); align-items: start; align-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; align-content: center;
+}
+@media (min-width: 901px) {
+  .explain { padding-inline-end: clamp(28px, 5vw, 92px) }
 }
 .demo { background: var(--deep); color: white; scroll-margin-top: -2rem }
 .explain h2 { font-size: clamp(44px, 4.7vw, 76px); font-weight: 660; margin-bottom: 32px }
@@ -135,30 +153,22 @@ img { display: block }
 .explain code, article :not(pre) > code { font-size: .92em; overflow-wrap: anywhere }
 .more { font-size: 17px; color: var(--teal); gap: 12px; margin-top: 22px; width: fit-content; min-height: 44px; font-weight: 630 }
 .demo .more { color: var(--mint) }
-[data-moment="word-highlight"] span { color: var(--mint) }
-@supports (animation-timeline: view()) {
-  [data-moment="word-highlight"] span {
-    animation: highlight linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 38%;
-  }
-}
-@keyframes highlight { from { color: white } to { color: var(--mint) } }
+#demo-h span { color: var(--mint) }
+#demo-h:lang(zh-CN) span { display: block }
 .sandbox, .sample { border-radius: 18px; overflow: hidden; color: #f4fffd; background: #0c2a2e; border: 1px solid #ffffff30 }
 .sandbox { box-shadow: 0 26px 54px #00191e3b; --pad: clamp(20px, 2.3vw, 38px) }
 .panel-bar, .file { justify-content: space-between; border-bottom: 1px solid #ffffff25; font-weight: 550; min-height: 62px; padding: 0 var(--pad); background: #ffffff07 }
 .panel-bar label { gap: 11px }
 .panel-bar label span { font: 19px var(--mono); color: var(--mint) }
-.sandbox button { min-width: 44px; min-height: 44px; font-size: 15px; font-weight: 550 }
-.sandbox button:not(.apply):hover { color: var(--mint) }
+.sandbox button:where(:not(.primary)) { min-width: 44px; min-height: 44px; font-size: 15px; font-weight: 550 }
+.sandbox button:not(.primary):hover { color: var(--mint) }
 #editor {
   display: block; padding: 24px var(--pad); width: 100%; min-height: 178px; resize: vertical;
   background: #071d22; color: #bcf3e0; font: 17px/1.64 var(--mono); caret-color: white; border-radius: 0;
 }
 #editor:focus { outline: 2px solid var(--mint); outline-offset: -2px }
 .edits { padding: 5px var(--pad) 23px; gap: clamp(16px, 2vw, 32px); background: #071d22; flex-wrap: wrap; row-gap: 8px }
-.apply { background: var(--mint); color: var(--ink); padding-inline: 20px }
-.apply:hover { background: white }
+.edits .primary { padding-inline: 20px }
 .output { padding: 24px var(--pad) }
 .endpoint { gap: 18px; color: var(--mint); font-size: 15px }
 .endpoint span { color: #d3e0dc }
@@ -216,7 +226,7 @@ footer { color: white; background: var(--deep); padding-block: 56px 32px }
 footer a { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center }
 footer a:hover { color: var(--mint) }
 .credits { margin-top: 45px; border-top: 1px solid #ffffff30; padding-top: 22px; color: #ccdddb; font-size: 14px; row-gap: 0 }
-.credits span { margin-right: auto }
+.credits span:first-child { margin-right: auto }
 @media (max-width: 1110px) {
   .nav-bar { min-height: 78px }
   .nav .compact { display: flex }
@@ -229,7 +239,6 @@ footer a:hover { color: var(--mint) }
   .nav nav a { gap: 7px }
   .nav nav a::after { display: none }
   .nav nav a:hover, .nav nav a[aria-current] { color: var(--mint) }
-  .split { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 5vw }
   .scenes { gap: 8px }
   .edits { gap: 15px }
   .reading { gap: 5% }
@@ -244,7 +253,8 @@ footer a:hover { color: var(--mint) }
   .base { gap: 14px }
   .command { padding: 0 14px; gap: 11px; font-size: 14px }
   .command svg { margin: 0 }
-  .scenes button { width: 80px; aspect-ratio: 1.75 }
+  .scenes { width: 308px }
+  .scenes [data-scene] { aspect-ratio: 1.75 }
   .split { grid-template-columns: minmax(0, 1fr); gap: 42px; padding-block: 72px; align-content: center }
   .explain { max-width: 670px }
   .explain p { max-width: 62ch }
@@ -266,8 +276,8 @@ footer a:hover { color: var(--mint) }
   .hero .photo, .hero .fading { object-position: 65% 50% }
   .hero::before { background: linear-gradient(162deg, #011c23a1, #00171f52 52%, #00131aa6 83%), linear-gradient(90deg, #001a2273, transparent) }
   .base { align-items: flex-start; flex-direction: column; gap: clamp(26px, 5svh, 52px) }
-  .scenes button { width: min(24vw, 104px); aspect-ratio: 1.85; min-height: 44px }
-  .scenes { gap: 9px }
+  .scenes { width: min(100%, 385px); gap: 8px }
+  .scenes [data-scene] { aspect-ratio: 1.85 }
   .actions { margin-top: 31px; gap: 26px }
   .btn { min-height: 50px; gap: 10px }
   .primary { padding-inline: 22px }
@@ -286,7 +296,7 @@ footer a:hover { color: var(--mint) }
   .tools { gap: 9px; font-size: 14px }
   .lang { gap: 6px }
   .nav-bar { min-height: 70px; gap: 8px }
-  .command { width: 100%; max-width: 385px; gap: 8px; padding-inline: 11px; min-height: 50px; font-size: clamp(12px, 3.55vw, 15px); justify-content: space-between }
+  .command { width: 100%; max-width: 385px; gap: 8px; padding-inline: 16px; min-height: 50px; font-size: clamp(12px, 3.4vw, 15px); letter-spacing: -.02em; justify-content: space-between }
   .command span { display: none }
   .command svg { width: 18px; height: 18px }
   .try { gap: 7px }
@@ -297,7 +307,7 @@ footer a:hover { color: var(--mint) }
   #editor { font-size: 16px }
   .sandbox button { font-size: 14px }
   .edits { gap: 4px 15px; justify-content: space-between }
-  .apply { padding-inline: 16px }
+  .edits .primary { padding-inline: 16px }
   .directory a { font-size: 18px }
   .contents { margin-bottom: 38px }
   .table { font-size: 15px }
@@ -313,11 +323,47 @@ footer a:hover { color: var(--mint) }
   .primary { padding-inline: 16px }
   .actions { gap: 17px }
   .edits { justify-content: flex-start; column-gap: 20px }
-  .edits .apply { width: 100% }
+  .edits .primary { width: 100% }
   .credits { justify-content: flex-start; gap: 0 16px }
-  .command { padding-inline: 8px; gap: 4px }
+  .command { padding-inline: 12px; gap: 4px }
   .brand { font-size: 16px }
   :lang(zh-CN) .lead { font-size: 16px }
+}
+@media (max-width: 340px) {
+  .command { padding-inline: 10px; letter-spacing: -.05em }
+}
+/* Keep the slideshow controls within reach on short screens. */
+@media (max-height: 740px) {
+  .hero .wrap { min-height: 100svh; padding-block: 78px 22px }
+  .hero-text { padding-block: 18px 26px }
+  .hero h1 { font-size: min(10.25vw, 20svh); margin-block: 5px 18px }
+  .actions { margin-top: 22px }
+}
+@media (max-width: 740px) and (max-height: 740px) {
+  .hero .wrap { padding-block: 70px 16px }
+  .hero-text { padding-block: 10px 20px }
+  .hero h1 { font-size: min(16.8vw, 11svh) }
+  .base { gap: 17px }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .nav-bar { min-height: 58px }
+  .hero .wrap { padding-block: 58px 12px }
+  .hero-text { padding-block: 0 12px }
+  .hero h1 { font-size: min(10.1vw, 16svh); max-width: none; margin-block: 0 10px }
+  .lead, :lang(zh-CN) .lead { font-size: 17px; line-height: 1.35; max-width: none }
+  .actions { margin-top: 13px }
+  .base { flex-direction: row; align-items: center; gap: 12px }
+  .btn, .command { min-height: 44px }
+  .command { font-size: clamp(12px, 1.8vw, 14px); padding-inline: 12px; gap: 6px; letter-spacing: -.035em }
+  .command span { display: none }
+  .scenes { width: min(45%, 300px); gap: 5px }
+}
+@media (min-width: 560px) and (max-height: 340px) {
+  :root { --gutter: 24px }
+  .nav-bar { min-height: 52px }
+  .hero .wrap { padding-block: 52px 10px }
+  .hero h1 { font-size: 14.5svh; margin-bottom: 6px }
+  .actions { margin-top: 10px }
 }
 @keyframes fade { to { opacity: 0 } }
 @keyframes enter { from { transform: translateY(14px); opacity: .1 } }
