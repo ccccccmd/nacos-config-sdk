@@ -13,15 +13,15 @@
         <PackageId>Nacos.Config.Lite</PackageId>
         <Version>1.1.0</Version>
         <Authors>ccccccmd</Authors>
-        <Description>A production-ready, lightweight Nacos configuration SDK for .NET. HTTP-only design with zero gRPC dependencies, built on modern async/await patterns and IHttpClientFactory for optimal connection pooling. Features dual authentication (username/password and AK/SK), automatic failover, local snapshot caching, and real-time config change notifications. Perfect for microservices and cloud-native applications.</Description>
-        <PackageTags>nacos;nacos-client;configuration;config-center;alibaba;microservices;cloud-native;distributed-config;service-mesh;dotnet;netcore;async;http-client;failover;snapshot;long-polling;spring-cloud-alibaba</PackageTags>
+        <Description>Read, publish and watch Nacos configuration over HTTP in .NET. Load JSON into ASP.NET Core IConfiguration, subscribe to changes with long polling, and keep local snapshots. Requires the Nacos v1 HTTP configuration API.</Description>
+        <PackageTags>nacos;nacos-config;dotnet;csharp;aspnetcore;configuration;configuration-provider;config-center;http;long-polling;snapshot</PackageTags>
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
         <RepositoryUrl>https://github.com/ccccccmd/nacos-config-sdk</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <PackageProjectUrl>https://github.com/ccccccmd/nacos-config-sdk</PackageProjectUrl>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageIcon>icon.png</PackageIcon>
-        <PackageReleaseNotes>v1.1.0: ASP.NET Core Configuration integration - Seamlessly integrate Nacos with IConfiguration, supports strongly-typed configuration binding and automatic hot reload</PackageReleaseNotes>
+        <PackageReleaseNotes>AddNacosConfiguration loads JSON into IConfiguration and reloads it when the Nacos entry changes. See https://github.com/ccccccmd/nacos-config-sdk/blob/master/CHANGELOG.md</PackageReleaseNotes>
 
         <!-- Build settings -->
         <GeneratePackageOnBuild>false</GeneratePackageOnBuild>

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately · 私下报告安全问题
+    url: https://github.com/ccccccmd/nacos-config-sdk/security/advisories/new
+    about: Keep credentials, private configuration and security details out of issues. 请勿在公开 Issue 中提交凭据、内部配置或安全细节。

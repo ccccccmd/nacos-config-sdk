@@ -1,137 +1,33 @@
-# NuGet Package Guide
+# NuGet package · NuGet 包
 
-## Package Information
+[Install Nacos.Config.Lite](https://www.nuget.org/packages/Nacos.Config.Lite/) · [Package metadata · 包信息](src/NacosConfigSdk.csproj) · [Changelog · 更新记录](CHANGELOG.md)
 
-- **Package Name**: `Nacos.Config.Lite`
-- **Current Version**: `1.0.0-rc.1`
-- **License**: Apache-2.0
-- **Repository**: https://github.com/ccccccmd/nacos-config-sdk
+## Inspect a local build · 检查本地构建
 
-## Building the Package
+Use the .NET 10 SDK at the repository root. Choose a separate output directory for a local check. This command creates files on disk and does not publish them.
 
-### Prerequisites
+在仓库根目录使用 .NET 10 SDK。验证本地包时，请选择独立的输出目录。下面的命令只生成文件，不会发布。
 
-- .NET SDK 6.0 or higher
-- NuGet CLI (optional, included with .NET SDK)
-
-### Build Release Version
-
-```powershell
-# Navigate to the project directory
-cd src
-
-# Build in Release mode
-dotnet build -c Release
-
-# Create NuGet package
-dotnet pack -c Release -o ../artifacts
+```sh
+dotnet pack src/NacosConfigSdk.csproj -c Release -o artifacts/local
 ```
 
-The package will be created in `artifacts/Nacos.Config.Lite.1.0.0-rc.1.nupkg`
+Check the `.nupkg` as a ZIP archive. Check for `README.md`, `icon.png`, a `.nuspec` manifest and a DLL with XML documentation under each of the four target directories in `lib/`. The matching `.snupkg` contains debug symbols.
 
-### Build with Specific Version
+按 ZIP 格式查看 `.nupkg`，确认包含 `README.md`、`icon.png`、`.nuspec` 清单，以及 `lib/` 下四个目标框架各自的 DLL 和 XML 文档。对应的 `.snupkg` 包含调试符号。
 
-```powershell
-dotnet pack -c Release -o ../artifacts /p:Version=1.0.0-rc.2
-```
+The project packs the English README and [package icon](src/icon.png) into the archive. Changes on GitHub do not update an existing [NuGet package README](https://learn.microsoft.com/en-us/nuget/nuget-org/package-readme-on-nuget-org).
 
-## Publishing to NuGet.org
+项目将英文首页和[包图标](src/icon.png)打入归档。修改 GitHub 上的文件不会改变已发布包的展示内容。
 
-### 1. Get API Key
+## Check the source revision · 核对源码版本
 
-1. Go to https://www.nuget.org/
-2. Sign in / Register
-3. Go to Account Settings → API Keys
-4. Create new API key with "Push" permissions
+For a future release, build a clean checkout of the reviewed tag. Compare the tag, project version and manifest version. Compare `git rev-parse HEAD` with the manifest's `repository` commit. Test the exact archive in a fresh project and check both languages in the release notes. Keep published tags intact.
 
-### 2. Publish Package
+后续发版时，从审核过的标签检出干净的工作目录。核对标签、项目版本和包版本是否一致，再比对 `git rev-parse HEAD` 与包清单中 `repository` 的提交号。用新项目验证待发布的包，并检查中英文更新说明。保留已经公开的标签。
 
-```powershell
-# Set your API key (one time)
-dotnet nuget push artifacts/Nacos.Config.Lite.1.0.0-rc.1.nupkg --api-key YOUR_API_KEY --source https://api.nuget.org/v3/index.json
-```
+### 1.1.0
 
-### 3. Verify Publication
+The [NuGet manifest](https://api.nuget.org/v3-flatcontainer/nacos.config.lite/1.1.0/nacos.config.lite.nuspec) records `89d8a53`. The [GitHub tag](https://github.com/ccccccmd/nacos-config-sdk/tree/v1.1.0) points to `de6829e`. A comparison of the two locally available commits found a single change in `.gitignore`. Their SDK sources match.
 
-Visit: https://www.nuget.org/packages/Nacos.Config.Lite/
-
-## Version Management
-
-### Pre-release Versions
-
-- Alpha: `1.0.0-alpha`, `1.0.0-alpha.1`, `1.0.0-alpha.2`
-- Beta: `1.0.0-beta`, `1.0.0-beta.1`
-- RC: `1.0.0-rc.1`, `1.0.0-rc.2`
-
-### Stable Release
-
-- Production: `1.0.0`, `1.0.1`, `1.1.0`
-
-### Semantic Versioning
-
-- **Major** (X.0.0): Breaking changes
-- **Minor** (2.X.0): New features, backward compatible
-- **Patch** (2.0.X): Bug fixes, backward compatible
-
-## Installation
-
-Users can install the package using:
-
-```powershell
-dotnet add package Nacos.Config.Lite
-```
-
-Or via Package Manager:
-
-```powershell
-Install-Package Nacos.Config.Lite
-```
-
-Or in `.csproj`:
-
-```xml
-<PackageReference Include="Nacos.Config.Lite" Version="1.0.0-rc.1" />
-```
-
-## Package Contents
-
-The package includes:
-
-- ✅ Multi-target support: .NET 6.0, 8.0, 9.0, 10.0
-- ✅ XML documentation
-- ✅ Symbol packages (.snupkg) for debugging
-- ✅ README.md
-- ✅ License information
-
-## Local Testing
-
-Before publishing, test the package locally:
-
-```powershell
-# Create a local NuGet source
-mkdir C:\local-nuget
-nuget sources Add -Name "Local" -Source C:\local-nuget
-
-# Copy package to local source
-copy artifacts\*.nupkg C:\local-nuget\
-
-# Test in a sample project
-dotnet add package Nacos.Config.Lite --source C:\local-nuget
-```
-
-## Troubleshooting
-
-### Package validation errors
-
-```powershell
-# Validate package before publishing
-dotnet nuget verify artifacts/Nacos.Config.Lite.1.0.0-rc.1.nupkg
-```
-
-### Inspect package contents
-
-```powershell
-# Rename .nupkg to .zip and extract
-copy artifacts\Nacos.Config.Lite.1.0.0-rc.1.nupkg temp.zip
-# Extract and inspect contents
-```
+1.1.0 包清单记录的提交为 `89d8a53`，GitHub 标签指向 `de6829e`。比对本地保留的两个提交后，差异只有 `.gitignore` 中的一行，SDK 源码一致。

@@ -1,435 +1,110 @@
-# Nacos.Config.Lite
+<p align="center"><img src="https://raw.githubusercontent.com/ccccccmd/nacos-config-sdk/master/src/icon.png" width="72" height="72" alt=""></p>
+<h1 align="center">Nacos.Config.Lite</h1>
+<p align="center">用 HTTP 读取和监听 Nacos 配置的 .NET 客户端，无需 gRPC。</p>
+<p align="center">
+  <a href="README.md" lang="en">English</a> ·
+  <a href="https://www.nuget.org/packages/Nacos.Config.Lite/">NuGet</a> ·
+  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/samples/README.md">示例</a> ·
+  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/docs/configuration.md">配置参考</a> ·
+  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/CHANGELOG.md">更新记录</a> ·
+  <a href="https://github.com/ccccccmd/nacos-config-sdk/blob/master/LICENSE">Apache 2.0</a>
+</p>
+<p align="center"><sub>支持 .NET 6、8、9、10。已在 .NET 10 和 Nacos 2.3.2 单机版上验证读写和热更新。</sub></p>
 
-[![NuGet](https://img.shields.io/nuget/v/Nacos.Config.Lite.svg)](https://www.nuget.org/packages/Nacos.Config.Lite/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-6.0%20%7C%208.0%20%7C%209.0%20%7C%2010.0-512BD4)](https://dotnet.microsoft.com/)
+在 ASP.NET Core 里读取 JSON，可以直接用 `IConfiguration`。如果需要原文、变更回调，或要发布和删除配置，可以用 `INacosConfigService`。两种方式共用同一个客户端。
 
-**[English](README.md) | 中文**
+## 在 ASP.NET Core 中读取配置
 
-生产就绪的轻量级 Nacos 配置中心 SDK for .NET。基于现代 async/await 模式重新设计，零 gRPC 依赖，专为微服务和云原生应用优化。
+在本机启动 Nacos 2.3.2，地址为 `http://localhost:8848`，示例使用未开启鉴权的本地实例。[构建指南](BUILD.md) 提供了 Docker 启动命令。
 
-> **Why Nacos.Config.Lite?** 简洁、高效、生产就绪。支持自动故障转移和本地快照，让配置管理变得简单可靠。
+打开 Nacos 控制台，在 public 命名空间发布下面的 JSON。**Data ID** 填 `greeting.json`，**Group** 填 `DEFAULT_GROUP`。
 
-## ✨ 核心特性
+```json
+{ "Demo": { "Message": "Hello from Nacos" } }
+```
 
-| 特性 | 说明 |
-|------|------|
-| 🚀 **生产就绪** | 正式版 v1.0.0，核心功能完整，经过生产环境真实业务验证 |
-| 🌐 **HTTP-Only** | 零 gRPC 依赖，简化部署和调试 |
-| ⚡ **高性能** | 基于 IHttpClientFactory，100并发请求仅 77ms，1MB 内存占用 |
-| 🔐 **双重认证** | 支持 Username/Password 和 AK/SK 认证 |
-| 🏗️ **现代架构** | async/await、Channel、SemaphoreSlim 等现代 API |
-| 🚀 **高可用** | Failover → Server → Snapshot 三级降级策略 |
-| 🔄 **智能重试** | Polly 重试策略 + 自动服务器故障转移 |
-| 💾 **本地快照** | 自动保存配置快照，支持离线使用 |
-| 📡 **实时监听** | 长轮询机制，实时获取配置变更通知 |
+用 .NET 10 SDK 创建一个 Web 项目。已有项目只需执行最后一条安装命令。
 
-## 支持框架
-
-- .NET 10.0
-- .NET 9.0
-- .NET 8.0
-- .NET 6.0
-
-## 快速开始
-
-### 1. 安装
-
-```bash
+```sh
+dotnet new web -n NacosDemo
+cd NacosDemo
 dotnet add package Nacos.Config.Lite
 ```
 
-### 2. 配置服务
-
-#### 使用 Username/Password 认证
-
-```csharp
-using Nacos.Config.Extensions;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddNacosConfigService(options =>
-{
-    options.ServerAddresses = new List<string> { "http://localhost:8848" };
-    options.Namespace = "your-namespace";
-    options.UserName = "nacos";
-    options.Password = "nacos";
-    options.DefaultTimeoutMs = 15000;
-    options.EnableSnapshot = true; // 启用本地快照
-});
-
-var app = builder.Build();
-```
-
-#### 使用 AK/SK 认证
-
-```csharp
-builder.Services.AddNacosConfigService(options =>
-{
-    options.ServerAddresses = new List<string> { "http://localhost:8848" };
-    options.Namespace = "your-namespace";
-    options.AccessKey = "your-ak";
-    options.SecretKey = "your-sk";
-});
-```
-
-#### 无需认证(本地开发)
-
-```csharp
-builder.Services.AddNacosConfigService(options =>
-{
-    options.ServerAddresses = new List<string> { "http://localhost:8848" };
-});
-```
-
-### 3. 使用配置服务
-
-```csharp
-using Nacos.Config.Core;
-
-public class YourService
-{
-    private readonly INacosConfigService _configService;
-
-    public YourService(INacosConfigService configService)
-    {
-        _configService = configService;
-    }
-
-    // 获取配置
-    public async Task<string?> GetDatabaseConfig()
-    {
-        var config = await _configService.GetConfigAsync(
-            dataId: "database.json",
-            group: "DEFAULT_GROUP"
-        );
-
-        return config;
-    }
-
-    // 发布配置
-    public async Task<bool> PublishConfig()
-    {
-        return await _configService.PublishConfigAsync(
-            dataId: "app-config.json",
-            group: "DEFAULT_GROUP",
-            content: "{\"key\":\"value\"}",
-            type: "json"
-        );
-    }
-
-    // 删除配置
-    public async Task<bool> RemoveConfig()
-    {
-        return await _configService.RemoveConfigAsync(
-            dataId: "old-config",
-            group: "DEFAULT_GROUP"
-        );
-    }
-
-    // 监听配置变化
-    public void ListenConfigChanges()
-    {
-        var subscription = _configService.Subscribe(
-            dataId: "app-config.json",
-            group: "DEFAULT_GROUP",
-            callback: evt =>
-            {
-                Console.WriteLine($"配置变更: {evt.NewContent}");
-            }
-        );
-
-        // 取消订阅
-        // subscription.Dispose();
-    }
-
-    // 使用异步回调监听(支持异步操作)
-    public void ListenWithAsyncCallback()
-    {
-        var subscription = _configService.Subscribe(
-            dataId: "app-config.json",
-            group: "DEFAULT_GROUP",
-            asyncCallback: async evt =>
-            {
-                // 执行异步操作
-                await SaveToDatabase(evt.NewContent);
-                await NotifyExternalService(evt.NewContent);
-                Console.WriteLine($"异步处理完成: {evt.NewContent}");
-            }
-        );
-
-        // 取消订阅
-        // subscription.Dispose();
-    }
-}
-```
-
-### 4. ASP.NET Core Configuration 集成（推荐）
-
-**v1.1.0+ 新增**：无缝集成 Nacos 与 ASP.NET Core 配置系统。您现有的 `IConfiguration` 代码无需任何修改即可工作！
-
-#### 基本用法
+将 `Program.cs` 的内容替换为以下代码。
 
 ```csharp
 using Nacos.Config.Configuration;
 using Nacos.Config.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// 步骤 1：注册 Nacos 配置服务
 builder.Services.AddNacosConfigService(options =>
 {
-    options.ServerAddresses = new List<string> { "http://localhost:8848" };
-    options.Namespace = "your-namespace";
-    options.UserName = "nacos";
-    options.Password = "nacos";
+    options.ServerAddresses.Add(builder.Configuration["Nacos:Server"] ?? "http://localhost:8848");
+    options.EnableSnapshot = false;
 });
-
-// 步骤 2：添加 Nacos 配置源
-var serviceProvider = builder.Services.BuildServiceProvider();
-builder.Configuration.AddNacosConfiguration(
-    serviceProvider,
-    dataId: "appsettings.json",
-    group: "DEFAULT_GROUP",
-    reloadOnChange: true);
 
 var app = builder.Build();
-
-// 使用标准的 IConfiguration API 访问配置
-var encryptionIv = app.Configuration["Encryption:SM4:Iv"];
-var databaseHost = app.Configuration["Database:Host"];
-```
-
-#### 强类型配置
-
-```csharp
-// 定义配置类
-public class EncryptionConfig
-{
-    public SM4Config? SM4 { get; set; }
-}
-
-public class SM4Config
-{
-    public string? Key { get; set; }
-    public string? Iv { get; set; }
-}
-
-// 绑定配置到强类型对象
-var encryptionConfig = app.Configuration
-    .GetSection("Encryption")
-    .Get<EncryptionConfig>();
-
-Console.WriteLine($"SM4 IV: {encryptionConfig?.SM4?.Iv}");
-```
-
-#### 配置热重载
-
-Nacos 中的配置变更会自动检测并重新加载：
-
-```csharp
-// 监听配置变更
-var changeToken = app.Configuration.GetReloadToken();
-changeToken.RegisterChangeCallback(_ =>
-{
-    Console.WriteLine("配置已变更！");
-    var newValue = app.Configuration["Encryption:SM4:Iv"];
-    Console.WriteLine($"新的 IV: {newValue}");
-}, null);
-```
-
-#### Nacos 配置格式
-
-在 Nacos 中以 JSON 格式存储配置（dataId: `appsettings.json`）：
-
-```json
-{
-  "Encryption": {
-    "SM4": {
-      "Key": "your-encryption-key",
-      "Iv": "your-initialization-vector"
-    }
-  },
-  "Database": {
-    "Host": "localhost",
-    "Port": 3306,
-    "Name": "mydb"
-  }
-}
-```
-
-JSON 结构会自动扁平化为配置键：
-- `Encryption:SM4:Key` → `"your-encryption-key"`
-- `Encryption:SM4:Iv` → `"your-initialization-vector"`
-- `Database:Host` → `"localhost"`
-
-### 何时使用哪种方式？
-
-**使用 Configuration 集成（`AddNacosConfiguration`）当：**
-- ✅ 希望 Nacos 配置与现有的 `IConfiguration` 代码无缝集成
-- ✅ 需要强类型配置绑定
-- ✅ 需要通过 `IOptionsMonitor` 实现自动热重载
-- ✅ 只需要**读取**配置（最常见场景）
-
-**直接使用 INacosConfigService 当：**
-- ✅ 需要**发布**或**删除**配置
-- ✅ 需要对配置操作进行细粒度控制
-- ✅ 需要订阅特定配置变更并执行自定义逻辑
-- ✅ 正在构建配置管理工具
-
-**可以同时使用两种方式吗？** 可以！它们可以无缝协作：
-
-```csharp
-// 步骤 1：注册 Nacos 配置服务
-builder.Services.AddNacosConfigService(options =>
-{
-    options.ServerAddresses = new List<string> { "http://localhost:8848" };
-    options.Namespace = "your-namespace";
-    options.UserName = "nacos";
-    options.Password = "nacos";
-});
-
-// 步骤 2：使用 Configuration 集成读取配置
-var serviceProvider = builder.Services.BuildServiceProvider();
 builder.Configuration.AddNacosConfiguration(
-    serviceProvider,
-    dataId: "appsettings.json",
-    group: "DEFAULT_GROUP");
+    app.Services, "greeting.json", "DEFAULT_GROUP", reloadOnChange: true);
 
-// 现在您可以：
-// - 通过 IConfiguration 读取配置（自动）
-// - 通过 INacosConfigService 发布配置（手动）
+app.MapGet("/", (IConfiguration config) => config["Demo:Message"] ?? "(missing)");
+app.Run();
 ```
 
-## 配置优先级
+运行项目，然后打开 [localhost:5080](http://localhost:5080/)。
 
-获取配置时遵循以下优先级:
-
-1. **Failover** - 手动放置的本地配置文件(最高优先级)
-2. **Server** - 从 Nacos 服务器获取
-3. **Snapshot** - 本地快照缓存(服务器不可用时降级)
-
-### Failover 文件路径
-
-```
-{SnapshotPath}/data/config-data/{tenant}/{group}/{dataId}
+```sh
+dotnet run --no-launch-profile -- --urls http://localhost:5080
 ```
 
-默认路径: `%LocalAppData%/nacos/config/data/...`
+页面会显示 `Hello from Nacos`。在 Nacos 中修改 `Message` 并重新发布，刷新页面就能看到新值，无需重启应用。这个接口只用于在本机查看示例问候语，请勿用它展示业务配置。
 
-### Snapshot 文件路径
+如果页面显示 `(missing)`，先核对服务地址、命名空间 ID、Group 和 Data ID。请**先发布 JSON，再启动应用**。配置提供程序首次加载到有效 JSON 后才会订阅变更。首次读取失败或内容为空时，修正配置后需要重启示例。
 
-```
-{SnapshotPath}/snapshot/{tenant}/{group}/{dataId}
-```
+## 服务端兼容性
 
-## 配置选项
+| Nacos 版本 | 验证范围 |
+| --- | --- |
+| 2.3.2 | 集成测试在未开启鉴权的单机实例上通过，覆盖读取、发布、删除、变更回调和 JSON 热更新。 |
+| 其他 2.x 和 1.x | 尚未验证兼容性。 |
+| 3.x | 尚未适配。SDK 仍调用 `/v1/cs/configs` 和 `/v1/cs/configs/listener`，[3.x 客户端 API](https://nacos.io/docs/latest/manual/user/open-api/) 不提供 HTTP 长轮询监听接口。 |
 
-| 选项 | 说明 | 默认值 |
-|------|------|--------|
-| `ServerAddresses` | Nacos 服务器地址列表 | **必填** |
-| `Namespace` | 命名空间(租户)ID | **必填** |
-| `ContextPath` | 上下文路径 | "nacos" |
-| `DefaultTimeoutMs` | 默认超时时间(ms) | 15000 |
-| `UserName` | 用户名(用户名密码认证) | null |
-| `Password` | 密码(用户名密码认证) | null |
-| `AccessKey` | AccessKey(AK/SK认证) | null |
-| `SecretKey` | SecretKey(AK/SK认证) | null |
-| `MaxRetry` | 最大重试次数 | 3 |
-| `RetryDelayMs` | 重试延迟(ms) | 2000 |
-| `EnableSnapshot` | 启用本地快照 | true |
-| `SnapshotPath` | 快照存储路径 | %LocalAppData%/nacos/config |
-| `LongPollingTimeoutMs` | 长轮询超时(ms) | 30000 |
-| `ConfigBatchSize` | 批量配置数量 | 3000 |
+## 读取原文或监听单条配置
 
-## 架构设计
+如果只需要客户端，注册 `AddNacosConfigService` 后可以省略 `AddNacosConfiguration`。在 `Program.cs` 顶部加上 `using Nacos.Config.Core;`，把这段代码放在 `builder.Build()` 之后、`app.Run()` 之前。
 
-SDK 采用清晰的分层架构:
+```csharp
+var client = app.Services.GetRequiredService<INacosConfigService>();
+var json = await client.GetConfigAsync("greeting.json", "DEFAULT_GROUP");
 
-```
-Application
-    ↓
-INacosConfigService (Core)
-    ↓
-├─ INacosConfigClient (HTTP API)
-│   └─ IHttpTransport (Transport)
-│       ├─ IServerSelector (Server Selection)
-│       └─ IAuthenticationProvider (Authentication)
-│
-└─ ILocalConfigStorage (Storage)
+using var subscription = client.Subscribe("greeting.json", "DEFAULT_GROUP",
+    change => Console.WriteLine($"Updated at {change.Timestamp:O}"));
 ```
 
-### 核心组件
+保留订阅对象，调用 `Dispose()` 即可停止监听。首次轮询时可能收到当前值的回调。删除配置不会触发回调。
 
-- **Core**: `INacosConfigService` - 用户接口,集成所有功能
-- **Client**: `INacosConfigClient` - HTTP API 封装
-- **Transport**: `IHttpTransport` - HTTP 传输,使用 IHttpClientFactory
-- **Authentication**: 三种认证提供者(Null/UsernamePassword/AkSk)
-- **Storage**: 本地快照和 failover 文件管理
-- **Listening**: 配置变更监听管理器
+也可以在仓库根目录运行控制台示例。第一条命令只读取一次并显示字符数，第二条持续监听 JSON，按回车退出。
 
-## 📊 性能基准
+```sh
+dotnet run --project samples/NacosConfigSample
+dotnet run --project samples/NacosConfigSample -- watch
+```
 
-基于阿里云 ECS (1c2g, Nacos v2.3.2.0) 的真实测试结果：
+这两条命令都不会写入 Nacos。[写入示例](samples/README.md) 需要单独运行，每次都会生成新的 Data ID。
 
-| 并发请求数 | 平均耗时 | 内存分配 | Gen0 GC |
-|-----------|---------|---------|----------|
-| 10        | 31 ms   | 113 KB  | -        |
-| 50        | 47 ms   | 543 KB  | -        |
-| 100       | 77 ms   | 1086 KB | 111.1111 |
+## 服务不可用时会读到什么
 
-*每个请求平均内存分配：~10KB，符合业界标准*
+SDK 默认启用本地文件。上面的示例关闭了这个选项，便于确认读到的是服务端数据。
 
-## 功能状态
+1. 如果本地有非空的应急配置，优先使用该文件。
+2. 否则向 Nacos 请求配置。成功读到非空内容后，客户端会保存一份快照。
+3. 请求失败时，客户端会尝试读取快照。配置不存在时返回 `null`。如果服务端拒绝访问并触发 `UnauthorizedAccessException`，客户端会将异常抛给调用方。
 
-### ✅ v1.0.0 已完成
+快照会保存配置原文。配置含敏感信息时，先查看[文件路径、认证与超时设置](docs/configuration.md)。示例中的 Nacos 配置源最后加入，后续读取同名键时以 Nacos 的值为准。
 
-**核心功能:**
-- ✅ HTTP-only 客户端 (零 gRPC 依赖)
-- ✅ Username/Password 认证
-- ✅ AK/SK 签名认证
-- ✅ 配置 CRUD 操作 (Get/Publish/Remove)
-- ✅ 配置变更监听 (长轮询 + Channel)
-- ✅ 本地快照缓存
-- ✅ 服务器轮询选择
-- ✅ 三级降级策略 (Failover/Server/Snapshot)
+## 开发资料
 
-**质量保障:**
-- ✅ Polly 重试机制 (指数退避)
-- ✅ xUnit 集成测试 (覆盖所有操作)
-- ✅ BenchmarkDotNet 性能测试
-- ✅ 连接池优化 (IHttpClientFactory)
-- ✅ 内存分配优化 (~10KB/请求)
+[构建与测试](BUILD.md) · [测试用例](tests/README.md) · [性能实测](benchmarks/README.md) · [NuGet 打包](NUGET.md)
 
-### ⏳ 待实现
-
-**高优先级:**
-- [ ] 熔断器模式 (Circuit Breaker)
-- [ ] 分布式追踪 (OpenTelemetry)
-- [ ] 配置加密/解密
-- [ ] .NET Standard 2.0 支持
-
-**中优先级:**
-- [ ] 配置版本管理和回滚
-- [ ] 批量配置操作
-- [ ] 配置导入/导出工具
-- [ ] 管理 API
-
-**低优先级:**
-- [ ] 配置对比和合并工具
-- [ ] 健康检查端点
-
-## 对比现有 SDK
-
-| 方面 | 现有 SDK | ME |
-|------|----------|--------|
-| HTTP Client | ❌ 静态实例 | ✅ IHttpClientFactory |
-| 异步模式 | ⚠️ Timer递归 | ✅ Task/Channel |
-| 认证管理 | ⚠️ 分散 | ✅ 统一抽象 |
-| 并发控制 | ⚠️ ConcurrentDict | ✅ SemaphoreSlim |
-| 可测试性 | ⚠️ 一般 | ✅ 依赖注入 |
-| 代码复杂度 | ⚠️ 高 | ✅ 简化 |
-
-## License
-
-Apache-2.0
+[参与开发](CONTRIBUTING.md) · [提交问题](https://github.com/ccccccmd/nacos-config-sdk/issues/new/choose) · [安全反馈](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md)

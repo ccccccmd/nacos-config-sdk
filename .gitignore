@@ -21,6 +21,9 @@ x86/
 # Test configuration with sensitive data
 tests/**/appsettings.Test.json
 
+# Local sample configuration
+samples/**/appsettings.local.json
+
 # Benchmark configuration with sensitive data
 benchmarks/**/appsettings.Benchmark.json
 
