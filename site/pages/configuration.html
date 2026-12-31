@@ -1,0 +1,20 @@
+<h2 id="connection">{{Connect to a server|连接服务端}}</h2>
+<p>{{Pass the server address to <code>AddNacosConfigService</code>. Put the path prefix in <code>ContextPath</code>. Leave <code>Namespace</code> empty for public. For any other namespace, use its ID.|调用 <code>AddNacosConfigService</code> 时填写服务地址。路径前缀单独填在 <code>ContextPath</code> 中。public 命名空间留空，其他命名空间填 ID。}}</p>
+$auth
+<h2 id="credentials">{{Choose credentials|选择认证方式}}</h2>
+<p>{{A nonempty <code>UserName</code> takes priority. Otherwise the client checks for both <code>AccessKey</code> and <code>SecretKey</code>. Without a username or a complete pair, requests go out without authentication.|客户端优先使用用户名和密码。<code>UserName</code> 为空时，只有同时填写 <code>AccessKey</code> 和 <code>SecretKey</code> 才会使用密钥认证。两种条件都不满足时，客户端会发送未认证的请求。}}</p>
+<p>{{Supply one set of credentials through the host. ASP.NET Core maps <code>Nacos__UserName</code> to <code>Nacos:UserName</code> by default. The <a href="${blob}samples/README.md">console sample</a> adds the prefix <code>NCL_</code>. Keep credentials, debug logs and token responses out of issue reports.|通过宿主应用提供一套凭据即可。ASP.NET Core 默认将环境变量 <code>Nacos__UserName</code> 映射到 <code>Nacos:UserName</code>。<a href="${blob}samples/README.md">控制台示例</a>另加 <code>NCL_</code> 前缀。反馈问题时请移除凭据、调试日志和登录响应。}}</p>
+<h2 id="defaults">{{Options and defaults|选项与默认值}}</h2>
+<p>{{The client defines these values in <a href="${blob}src/Models/NacosConfigOptions.cs">NacosConfigOptions</a>. Timeouts and delays use milliseconds.|以下默认值来自 <a href="${blob}src/Models/NacosConfigOptions.cs">NacosConfigOptions</a>。超时和等待时间均以毫秒为单位。}}</p>
+<div class="table" tabindex="0" role="region" aria-label="{{Options|配置选项}}">
+  <table><thead><tr><th>{{Option|选项}}</th><th>{{Default|默认值}}</th><th>{{Behavior|用途}}</th></tr></thead><tbody>$option_rows</tbody></table>
+</div>
+<h2 id="files">{{Local files and read order|本地文件与读取顺序}}</h2>
+<p>{{With <code>EnableSnapshot</code> on, <code>GetConfigAsync</code> checks these sources in order.|开启 <code>EnableSnapshot</code> 时，<code>GetConfigAsync</code> 按以下顺序读取配置。}}</p>
+<ol>
+  <li>{{A nonempty override in <code>data/config-data/{tenant}/{group}/{dataId}</code> wins even when the server is online.|如果 <code>data/config-data/{tenant}/{group}/{dataId}</code> 下有非空应急文件，即使服务在线也会优先读取它。}}</li>
+  <li>{{Otherwise the client asks Nacos. A successful read with content updates the snapshot. A successful publish also updates it.|没有应急内容时，客户端请求 Nacos。成功读到非空内容或成功发布配置后，客户端会更新快照。}}</li>
+  <li>{{If the request fails, the client tries <code>snapshot/{tenant}/{group}/{dataId}</code>. A missing or empty entry returns <code>null</code>. An <code>UnauthorizedAccessException</code> reaches the caller. Neither case triggers a snapshot read.|请求失败时，客户端尝试读取 <code>snapshot/{tenant}/{group}/{dataId}</code>。配置不存在或为空时返回 <code>null</code>。遇到 <code>UnauthorizedAccessException</code> 时，异常会传给调用方。这两种情况都不会读取快照。}}</li>
+</ol>
+<p>{{Both paths start at <code>SnapshotPath</code>. An empty namespace maps to <code>public</code>. Set a separate directory per environment because these paths omit the server address.|两条路径都从 <code>SnapshotPath</code> 开始。命名空间为空时，目录名用 <code>public</code>。路径中没有服务器地址，请给不同环境分配不同目录。}}</p>
+<p>{{Files contain the original text. Restrict directory access or set <code>EnableSnapshot = false</code> to disable both paths. A change notification alone leaves the snapshot untouched.|两类文件都按原文保存。请限制目录访问权限，或设置 <code>EnableSnapshot = false</code> 同时禁用两类文件。单独收到变更通知不会更新快照。}}</p>

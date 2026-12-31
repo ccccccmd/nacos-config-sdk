@@ -1,0 +1,19 @@
+<div class="masthead">
+  <img class="photo" src="${root}assets/$scene.webp" srcset="${root}assets/$scene-960.webp 960w, ${root}assets/$scene.webp 1774w" sizes="100vw" width="1774" height="887" fetchpriority="high" alt="">
+  <div class="wrap">
+    <div class="breadcrumb"><a href="$home">{{Home|首页}}</a> <span>/</span> $label</div>
+    <h1>$heading</h1>
+    <p>$description</p>
+  </div>
+</div>
+<div class="wrap reading">
+  <aside>
+    <nav class="contents" aria-label="{{On this page|本页目录}}">
+      <strong>{{On this page|本页目录}}</strong>
+      $toc
+    </nav>
+  </aside>
+  <article>
+    $body
+  </article>
+</div>

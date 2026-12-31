@@ -1,0 +1,79 @@
+<section class="hero" data-enter aria-labelledby="hero-h">
+  <img class="photo" src="${root}assets/coast.webp" srcset="${root}assets/coast-960.webp 960w, ${root}assets/coast.webp 1774w" sizes="max(100vw, 200svh)" width="1774" height="887" fetchpriority="high" alt="">
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="spec">
+        <a href="${nuget}$version">NuGet v$version <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <a href="compatibility/">.NET 6, 8, 9, 10</a>
+      </div>
+      <h1 id="hero-h"><span class="sr">$heading</span><span aria-hidden="true">Nacos<span class="point">.</span><wbr>Config<span class="point">.</span>Lite</span></h1>
+      <p class="lead">{{Read Nacos configuration over HTTP in .NET. <br>Pick up JSON changes without a restart.|通过 HTTP 读取 Nacos 配置。<br>发布新 JSON 后，.NET 应用无需重启。}}</p>
+      <div class="actions">
+        <a class="btn primary" href="quick-start/">{{Quick start|快速开始}} <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn try" href="#reload"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5 16 12l-6 3.5Z" fill="currentColor" stroke="none"/></svg>{{Try hot reload|试试热更新}}</a>
+      </div>
+    </div>
+    <div class="base">
+      <button type="button" class="command copy" aria-label="{{Copy the NuGet install command|复制 NuGet 安装命令}}">
+        <span aria-hidden="true">$$</span><code>dotnet add package Nacos.Config.Lite</code><svg aria-hidden="true"><use href="#copy"/></svg>
+      </button>
+      <div class="scenes" role="group" aria-label="{{Background photo|切换背景图}}">$choices</div>
+    </div>
+  </div>
+</section>
+<section class="demo" id="reload" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="split">
+      <div class="explain">
+        <h2 id="demo-h" data-moment="word-highlight">{{What will the <span>next request</span> read?|<span>下一次请求</span>会读到什么？}}</h2>
+        <p>{{Edit the greeting and apply the change. The next request reads <code>Demo:Message</code> through <code>IConfiguration</code>.|改一句问候语，点击“应用修改”。下一次请求会通过 <code>IConfiguration</code> 读取 <code>Demo:Message</code>。}}</p>
+        <p>{{Try invalid JSON or delete the entry. The app keeps the last valid greeting in both cases.|如果 JSON 格式有误，或整条配置被删除，应用会保留上一次的有效值。}}</p>
+        <a class="more" href="quick-start/#reload">{{Run it with Nacos|在本机验证热更新}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="sandbox" data-visual role="group" aria-label="{{Hot reload simulation|热更新模拟}}">
+        <div class="panel-bar">
+          <label for="editor"><span aria-hidden="true">{ }</span> greeting.json</label>
+          <button type="button" id="reset">{{Reset|重置}}</button>
+        </div>
+        <textarea id="editor" autocapitalize="off" autocomplete="off" spellcheck="false" rows="5" aria-describedby="local">{
+  "Demo": {
+    "Message": "{{Welcome back|欢迎回来}}"
+  }
+}</textarea>
+        <div class="edits">
+          <button class="btn apply" type="button" id="apply">{{Apply edit|应用修改}}</button>
+          <button type="button" id="invalid">{{Try invalid JSON|试试错误 JSON}}</button>
+          <button type="button" id="remove">{{Delete entry|删除配置}}</button>
+        </div>
+        <div class="output">
+          <div class="endpoint"><code>GET /</code><span>200 OK</span></div>
+          <div role="status" aria-atomic="true">
+            <samp id="response">Hello from Nacos</samp>
+            <p id="reason">{{The app loaded the original greeting.|应用已读到最初的问候语。}}</p>
+          </div>
+        </div>
+        <div class="local" id="local">{{Browser simulation. Nothing goes to a server.|仅在浏览器内模拟，内容不会发送到服务器。}}</div>
+        <noscript>{{Enable JavaScript to try edits, or follow the quick start.|开启 JavaScript 可试用演示，也可以直接阅读快速开始。}}</noscript>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="guide" id="docs" aria-labelledby="guide-h">
+  <div class="wrap">
+    <div class="split">
+      <div class="explain">
+        <h2 id="guide-h">{{Developer guide|开发指南}}</h2>
+        <p>{{Use <code>IConfiguration</code> for JSON. For plain text, YAML or a callback on one entry, use <code>INacosConfigService</code>.|在 ASP.NET Core 中，用 <code>IConfiguration</code> 读取 JSON。需要读取纯文本、YAML 原文或监听一条配置时，用 <code>INacosConfigService</code>。}}</p>
+        <a class="btn examples" href="${blob}samples/README.md">{{View console examples|查看控制台示例}}<svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div class="directory">
+        <a href="quick-start/">{{Install the package and read JSON|安装包，读取第一条配置}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="configuration/">{{Set credentials and timeouts|设置认证信息和超时时间}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="api/">{{Read, watch and publish entries|读取、订阅和发布配置}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="configuration/#files">{{Check which local file takes priority|查看应急文件和快照的读取顺序}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="compatibility/">{{Check Nacos versions and benchmarks|查看兼容版本和性能基准}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="faq/">{{Troubleshoot a missing value|排查配置缺失问题}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>

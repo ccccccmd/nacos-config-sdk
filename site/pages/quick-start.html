@@ -1,0 +1,25 @@
+<h2 id="server">{{Start Nacos|启动 Nacos}}</h2>
+<p>{{Use the .NET 10 SDK and Docker for this example. If you already have a local Nacos 2.3.2 instance on port 8848 with authentication off, skip this step.|示例需要 .NET 10 SDK 和 Docker。如果本机已有 Nacos 2.3.2，端口是 8848 且未开启鉴权，可以跳过这一步。}}</p>
+<p>{{This temporary container only listens on the loopback address. Docker removes its data when you stop it.|命令只把 HTTP 端口映射到本机回环地址。停止容器时，Docker 会删除里面的数据。}}</p>
+$docker
+<p>{{Wait for <code>Nacos started successfully</code> in the logs. If port 8848 is in use, change the host port in the Docker command and the URL in the example.|等日志出现 <code>Nacos started successfully</code>。如果 8848 已被占用，请同时修改 Docker 命令中的宿主机端口和下文的服务地址。}}</p>
+<h2 id="publish">{{Publish a greeting|发布问候语}}</h2>
+<p>{{Open the <a href="http://localhost:8848/nacos/">local Nacos console</a>. In the public namespace, create <code>greeting.json</code> in <code>DEFAULT_GROUP</code>. Select JSON, paste the following text and publish it before starting the app.|打开<a href="http://localhost:8848/nacos/">本机 Nacos 控制台</a>，在 public 命名空间新建配置。Data ID 填 <code>greeting.json</code>，Group 填 <code>DEFAULT_GROUP</code>，格式选 JSON。粘贴下面的内容，先发布，再启动应用。}}</p>
+$greeting
+<h2 id="install">{{Install the package|安装 NuGet 包}}</h2>
+<p>{{Create a minimal web app. In an existing project, run just the last command.|新建一个 Web 项目。如果项目已经建好，只需执行最后一条命令。}}</p>
+$install
+<h2 id="program">{{Connect the app|接入 ASP.NET Core}}</h2>
+<p>{{Replace <code>Program.cs</code> with this code. The example disables local files so you can tell whether the server answered.|将 <code>Program.cs</code> 替换为下面的代码。示例关闭了本地文件，方便确认读到的是服务端返回的内容。}}</p>
+$program
+<p>{{The provider uses <code>app.Services</code> after <code>builder.Build()</code>. Its keys override matching keys for later reads. Settings the host already used during startup stay unchanged.|示例在 <code>builder.Build()</code> 之后用 <code>app.Services</code> 添加配置源。后续读取同名键时，Nacos 的值优先。宿主在构建期间已经使用的设置不会随之改变。}}</p>
+<h2 id="reload">{{Check hot reload|验证热更新}}</h2>
+$run
+<ol>
+  <li>{{Open <a href="http://localhost:5080/">localhost:5080</a>. The page should show <code>Hello from Nacos</code>.|打开 <a href="http://localhost:5080/">localhost:5080</a>，页面应显示 <code>Hello from Nacos</code>。}}</li>
+  <li>{{In Nacos, change <code>Message</code> to <code>Welcome back</code> and publish again.|在 Nacos 中把 <code>Message</code> 改成 <code>欢迎回来</code>，重新发布。}}</li>
+  <li>{{Refresh the page after the listener receives the change. You should see the new greeting without restarting the app.|等监听器收到变更，刷新页面就能看到新问候语，无需重启应用。}}</li>
+</ol>
+<p>{{Keep this route local and use only the sample greeting. If the page shows <code>(missing)</code>, <a href="${home}faq/#missing">check the initial load</a>.|这个接口仅供本机查看问候语，请勿用它展示业务配置。如果看到 <code>(missing)</code>，请<a href="${home}faq/#missing">检查首次加载</a>。}}</p>
+<p>{{Press Ctrl+C to stop the app. If you started the temporary container, run <code>docker stop ncl-local</code> to remove it.|按 Ctrl+C 停止应用。如果使用了上面的临时容器，执行 <code>docker stop ncl-local</code> 即可移除它。}}</p>
+<a class="more" href="${home}api/#options">{{Bind JSON to a .NET class|将 JSON 绑定到 .NET 类型}}<svg aria-hidden="true"><use href="#arrow"/></svg></a>

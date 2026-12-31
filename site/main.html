@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="$lang" data-type="software" data-radius="round" data-buttons="arrow">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>$title</title>
+  <meta name="description" content="$description">
+  <meta name="theme-color" content="#062b32">
+  <link rel="icon" href="${root}assets/logo.svg" type="image/svg+xml">
+  <link rel="canonical" href="$canonical">
+  <link rel="alternate" hreflang="en" href="$en">
+  <link rel="alternate" hreflang="zh-CN" href="$zh">
+  <link rel="alternate" hreflang="x-default" href="$en">
+  <meta property="og:site_name" content="Nacos.Config.Lite">
+  <meta property="og:locale" content="$locale">
+  <meta property="og:title" content="$title">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="$description">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:image" content="$share">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">$schema</script>
+  <link rel="stylesheet" href="${root}assets/site.css">
+  <script defer src="${root}assets/site.js"></script>
+</head>
+<body id="top">
+  <header class="nav">
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    </svg>
+    <a class="skip" href="#content">{{Skip to content|跳到正文}}</a>
+    <div class="wrap nav-bar">
+      <a href="$home" class="brand"><img src="${root}assets/logo.svg" width="34" height="34" alt="">Nacos.Config.Lite</a>
+      <nav id="navigation" aria-label="{{Main navigation|主导航}}">
+        $nav
+        <a href="${home}changelog/" class="compact">{{Changelog|更新记录}}</a>
+        <a href="$github" class="compact">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </nav>
+      <div class="tools">
+        <a href="$switch" lang="$other" hreflang="$other" class="lang">
+          <svg aria-hidden="true"><use href="#globe"/></svg>{{简体中文|English}}
+        </a>
+        <a href="$github" class="github">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <button type="button" class="menu compact" aria-expanded="false" aria-label="{{Menu|菜单}}" aria-controls="navigation"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+    $content
+  </main>
+  <footer class="closing">
+    <div class="wrap">
+      <div class="foot-links">
+        <a href="$home" class="brand"><img src="${root}assets/logo.svg" width="34" height="34" loading="lazy" alt="">Nacos.Config.Lite</a>
+        <nav aria-label="{{Documentation|文档}}">$links</nav>
+      </div>
+      <div class="credits">
+        <span><a href="${blob}LICENSE">Apache 2.0</a> &nbsp;·&nbsp; <a href="$github">ccccccmd</a></span>
+        <a href="$nuget">NuGet</a>
+        <a href="${blob}$readme">README</a>
+        <a href="${github}/issues/new/choose">{{Report an issue|反馈问题}}</a>
+        <a href="#top">{{Back to top|回到顶部}} ↑</a>
+      </div>
+      <span id="notice" role="status"></span>
+    </div>
+  </footer>
+</body>
+</html>

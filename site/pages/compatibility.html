@@ -1,0 +1,26 @@
+<h2 id="targets">{{.NET targets|目标框架}}</h2>
+<p>{{The <a href="${nuget}$version">NuGet package</a> includes builds for .NET 6, 8, 9 and 10. The sample, tests and benchmarks in the repository use .NET 10.|<a href="${nuget}$version">NuGet 包</a>提供 .NET 6、8、9、10 四个目标框架的程序集。仓库里的示例、测试和性能基准使用 .NET 10。}}</p>
+<h2 id="nacos">{{Nacos versions|Nacos 版本}}</h2>
+<div class="table" tabindex="0" role="region" aria-label="{{Server compatibility|服务端兼容性}}">
+  <table>
+    <thead><tr><th>{{Server|服务端}}</th><th>{{What the tests cover|验证范围}}</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">2.3.2</th><td>{{The <a href="${blob}tests/README.md">integration suite</a> passed on .NET 10 with a standalone server and authentication off. It covers reads, publishing, deletion, callbacks and JSON hot reload.|在 .NET 10 和未开启鉴权的 Nacos 单机版上通过了<a href="${blob}tests/README.md">集成测试</a>，覆盖读取、发布、删除、回调和 JSON 热更新。}}</td></tr>
+      <tr><th scope="row">{{Other 2.x and 1.x|其他 2.x 和 1.x}}</th><td>{{The project has no verified results for these versions.|项目尚未验证这些版本。}}</td></tr>
+      <tr><th scope="row">3.x</th><td>{{Unsupported. The <a href="https://nacos.io/docs/latest/manual/user/open-api/">3.x client API</a> lacks the HTTP long polling endpoint this SDK calls.|暂不支持。<a href="https://nacos.io/docs/latest/manual/user/open-api/">3.x 客户端 API</a> 没有这个 SDK 依赖的 HTTP 长轮询接口。}}</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>{{The client reads and writes through <code>/v1/cs/configs</code>. It listens through <code>/v1/cs/configs/listener</code>. Both use HTTP. No gRPC port is required.|客户端用 <code>/v1/cs/configs</code> 读写配置，用 <code>/v1/cs/configs/listener</code> 监听变更。两者都走 HTTP，无需开放 gRPC 端口。}}</p>
+<h2 id="benchmarks">{{Concurrent reads|并发读取}}</h2>
+<p>{{These historical BenchmarkDotNet results use an Alibaba Cloud ECS instance with one vCPU, 2 GB of RAM and Nacos v2.3.2.0. The report omits the client runtime, payload sizes and whether every key existed.|以下是仓库保留的 BenchmarkDotNet 历史数据。服务端使用阿里云 ECS，配置为 1 核、2 GB 内存，Nacos 版本记为 v2.3.2.0。原始记录没有注明客户端运行时、配置大小或每个键是否都存在。}}</p>
+<div class="table" tabindex="0" role="region" aria-label="{{Time per batch|整批耗时}}">
+  <table class="numbers">
+    <thead><tr><th>{{Reads|并发数}}</th><th>{{Batch mean|每批平均耗时}}</th><th>{{Std. deviation|标准差}}</th><th>{{Allocated per batch|每批分配量}}</th></tr></thead>
+    <tbody>$times</tbody>
+  </table>
+</div>
+<p>{{Each time measures how long it took all requests in a batch to finish. The allocation column counts managed memory allocated during that batch. The report does not measure peak memory or individual request latency.|计时到整批请求全部结束。分配量统计这一批请求产生的托管内存分配。原始记录没有测量进程内存峰值或单次请求延迟。}}</p>
+<h2 id="repeat">{{Repeat the measurement|复测方法}}</h2>
+<p>{{Use a disposable server. The default benchmark publishes and deletes a test entry. For concurrent reads, follow the <a href="${blob}benchmarks/README.md">benchmark setup</a>, select <code>ConnectionPoolingBenchmarks</code> in <code>Main</code> and create <code>concurrent-config-0</code> through <code>concurrent-config-9</code> in <code>DEFAULT_GROUP</code>. A missing key also completes a request.|请使用临时实例。默认基准会发布和删除测试配置。测量并发读取时，先按<a href="${blob}benchmarks/README.md">基准说明</a>设置连接，再将 <code>Main</code> 里的基准类改为 <code>ConnectionPoolingBenchmarks</code>。在 <code>DEFAULT_GROUP</code> 下创建 <code>concurrent-config-0</code> 到 <code>concurrent-config-9</code>。配置不存在时，请求同样会结束。}}</p>
+$benchmark

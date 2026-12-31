@@ -1,0 +1,11 @@
+<h2 id="v1-1-0">1.1.0</h2>
+<p class="date"><time datetime="2025-12-30">2025-12-30</time> · <a href="${nuget}1.1.0">NuGet</a> · <a href="${github}/releases/tag/v1.1.0">GitHub</a></p>
+<p>{{<code>AddNacosConfiguration</code> loads JSON into <code>IConfiguration</code>. It maps nested objects and arrays to keys. Set <code>reloadOnChange</code> to <code>true</code> to follow changes. Existing <code>INacosConfigService</code> calls still work.|<code>AddNacosConfiguration</code> 把 JSON 加载到 <code>IConfiguration</code>，将嵌套对象和数组展开为配置键。将 <code>reloadOnChange</code> 设为 <code>true</code> 即可监听变更。已有的 <code>INacosConfigService</code> 调用可以继续使用。}}</p>
+<p>{{This version also fixes listener cleanup and background token refresh. The public tag and the package metadata refer to different commits. See the <a href="${blob}NUGET.md">packaging notes</a>.|此版本还修正了监听资源释放和后台令牌刷新任务的处理。公开标签与包内记录的提交不同，详见<a href="${blob}NUGET.md">打包说明</a>。}}</p>
+<h2 id="v1-0-0">1.0.0</h2>
+<p class="date"><time datetime="2025-12-19">2025-12-19</time> · <a href="${github}/releases/tag/v1.0.0">GitHub</a></p>
+<p>{{The first stable release supports HTTP reads, publishing, deletion, long polling, authentication and local snapshots. It fixes an error when closing the listening channel during disposal.|首个稳定版支持通过 HTTP 读取、发布和删除配置，提供长轮询、认证和本地快照，并修复释放资源时关闭监听通道引发的异常。}}</p>
+<h2 id="v1-0-0-rc-1">1.0.0-rc.1</h2>
+<p class="date"><time datetime="2025-12-07">2025-12-07</time> · <a href="${github}/releases/tag/v1.0.0-rc.1">GitHub</a></p>
+<p>{{The release candidate supports synchronous and asynchronous callbacks, password authentication and AK/SK signing. It targets .NET 6, 8, 9 and 10.|首个候选版支持同步和异步回调、用户名密码认证及 AK/SK 签名，面向 .NET 6、8、9、10。}}</p>
+<a class="more" href="${blob}CHANGELOG.md">{{View repository changes|查看仓库改动}}<svg aria-hidden="true"><use href="#out"/></svg></a>

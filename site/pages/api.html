@@ -1,0 +1,19 @@
+<h2 id="client">{{Read and subscribe|读取与订阅}}</h2>
+<p>{{Register the client as shown in <a href="${home}quick-start/#program">the web example</a>. You can omit <code>AddNacosConfiguration</code> for raw reads. Add <code>using Nacos.Config.Core;</code> at the top of <code>Program.cs</code>. Insert this block after <code>builder.Build()</code> and before <code>app.Run()</code>.|按 <a href="${home}quick-start/#program">Web 示例</a>注册客户端。只读原文时可以省略 <code>AddNacosConfiguration</code>。在 <code>Program.cs</code> 顶部加上 <code>using Nacos.Config.Core;</code>，再把下面的代码放到 <code>builder.Build()</code> 和 <code>app.Run()</code> 之间。}}</p>
+$client
+<p>{{Each method uses the same namespace. An empty group resolves to <code>DEFAULT_GROUP</code>. <code>GetConfigAsync</code> returns the original string, so you can parse YAML or another format yourself.|各个方法共用同一命名空间。Group 为空时使用 <code>DEFAULT_GROUP</code>。<code>GetConfigAsync</code> 返回原始字符串，YAML 等格式需要自行解析。}}</p>
+<p>{{<code>Subscribe</code> accepts a synchronous callback or a function that returns <code>Task</code>. The first poll can report the current value. Deletion does not trigger a callback. Keep the subscription alive until you want to stop, then call <code>Dispose()</code>.|<code>Subscribe</code> 接受同步回调或返回 <code>Task</code> 的异步回调。首次轮询可能回调当前值。删除配置不会触发回调。监听期间请保留订阅对象，调用 <code>Dispose()</code> 即可取消。}}</p>
+<h2 id="write">{{Publish and remove|发布与删除}}</h2>
+<p>{{<code>PublishConfigAsync(dataId, group, content, type)</code> creates or replaces an entry. The default type is <code>text</code>. <code>RemoveConfigAsync(dataId, group)</code> deletes it. Both methods return a Boolean and can throw exceptions.|<code>PublishConfigAsync(dataId, group, content, type)</code> 新建或覆盖配置，类型默认为 <code>text</code>。<code>RemoveConfigAsync(dataId, group)</code> 删除配置。两个方法都返回布尔值，也可能抛出异常。}}</p>
+<p>{{Use a fresh data ID in a disposable namespace. The <a href="${blob}samples/NacosConfigSample/WriteExample.cs">write example</a> publishes a temporary entry, checks the result, reads it back and attempts cleanup in <code>finally</code>.|请在测试命名空间使用新的 Data ID。<a href="${blob}samples/NacosConfigSample/WriteExample.cs">写入示例</a>会发布一条临时配置，检查返回值并回读原文，最后在 <code>finally</code> 里尝试删除。}}</p>
+<h2 id="options">{{Bind JSON to options|绑定强类型配置}}</h2>
+<p>{{The JSON provider maps nested objects and arrays to keys. For example, the first port in <code>{"Servers":[{"Port":8848}]}</code> maps to <code>Servers:0:Port</code>.|JSON 配置源会将嵌套对象和数组展开为键。例如 <code>{"Servers":[{"Port":8848}]}</code> 中的第一个端口对应 <code>Servers:0:Port</code>。}}</p>
+<p>{{To bind the greeting, create <code>GreetingOptions.cs</code> in the quick start project.|在快速开始的项目里新建 <code>GreetingOptions.cs</code>，用它接收问候语。}}</p>
+$options
+<p>{{Register the section before <code>builder.Build()</code>. Keep the <code>AddNacosConfiguration</code> call after the build.|在 <code>builder.Build()</code> 之前注册配置节。保留示例中构建应用之后的 <code>AddNacosConfiguration</code> 调用。}}</p>
+$bind
+<p>{{Inject <code>IOptionsMonitor&lt;GreetingOptions&gt;</code> and read <code>CurrentValue.Message</code> on each request. An object you bound once keeps its old values.|注入 <code>IOptionsMonitor&lt;GreetingOptions&gt;</code>，在每次请求时读取 <code>CurrentValue.Message</code>。只绑定一次的对象会保留旧值。}}</p>
+<h2 id="samples">{{Run the console sample|运行控制台示例}}</h2>
+<p>{{Follow the <a href="${blob}samples/README.md">sample setup</a>, then run either command at the repository root. The first prints the character count. The second watches for changes until you press Enter. Neither writes to Nacos.|按<a href="${blob}samples/README.md">示例说明</a>配置本机环境，在仓库根目录任选一条命令。第一条显示字符数，第二条持续监听，按回车退出。两条命令都不会写入 Nacos。}}</p>
+$console
+<a class="more" href="${blob}src/Core/INacosConfigService.cs">{{Read the interface|查看接口定义}}<svg aria-hidden="true"><use href="#out"/></svg></a>
